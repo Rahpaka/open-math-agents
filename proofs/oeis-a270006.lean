@@ -98,104 +98,41 @@ theorem OMA.a270006_v1 : a 1 = 8 := by
 
 set_option maxHeartbeats 1000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a270006.main := by
-  have v0 := OMA.a270006_v0
-  have v1 := OMA.a270006_v1
-  have v2 : a 2 = 0 := by
-    have h := OMA.a270006_cf 2 (by norm_num)
-    have h2 : (a 2 : ℚ) = 0 := by rw [h]; norm_num
-    exact_mod_cast h2
-  have v3 : a 3 = 49 := by
-    have h := OMA.a270006_cf 3 (by norm_num)
-    have h2 : (a 3 : ℚ) = 49 := by rw [h]; norm_num
-    exact_mod_cast h2
-  have v4 : a 4 = 0 := by
-    have h := OMA.a270006_cf 4 (by norm_num)
-    have h2 : (a 4 : ℚ) = 0 := by rw [h]; norm_num
-    exact_mod_cast h2
-  have v5 : a 5 = 121 := by
-    have h := OMA.a270006_cf 5 (by norm_num)
-    have h2 : (a 5 : ℚ) = 121 := by rw [h]; norm_num
-    exact_mod_cast h2
-  have v6 : a 6 = 0 := by
-    have h := OMA.a270006_cf 6 (by norm_num)
-    have h2 : (a 6 : ℚ) = 0 := by rw [h]; norm_num
-    exact_mod_cast h2
-  have v7 : a 7 = 225 := by
-    have h := OMA.a270006_cf 7 (by norm_num)
-    have h2 : (a 7 : ℚ) = 225 := by rw [h]; norm_num
-    exact_mod_cast h2
-  have hgf : ∀ m : ℕ, (a (m + 8) : ℚ) = 3 * (a (m + 6) : ℚ) - 3 * (a (m + 4) : ℚ) + (a (m + 2) : ℚ) := by
-    intro m
-    rw [OMA.a270006_cf (m + 8) (by omega), OMA.a270006_cf (m + 6) (by omega), OMA.a270006_cf (m + 4) (by omega), OMA.a270006_cf (m + 2) (by omega)]
-    push_cast
-    ring
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro n hn
-    rw [OMA.a270006_cf n (by omega)]
-    rcases Nat.even_or_odd n with he | ho
-    · rw [Even.neg_one_pow he]; ring
-    · rw [Odd.neg_one_pow ho]; ring
-  · intro n hn he
-    rw [OMA.a270006_cf n (by omega), Even.neg_one_pow he]; ring
-  · intro n hn ho
-    rw [OMA.a270006_cf n (by omega), Odd.neg_one_pow ho]; ring
-  · intro n hn
+  -- After the two exceptional stages the parity subsequences are quadratic.
+  have recA (n : ℕ) (hn : 8 ≤ n) :
+      (a n : ℚ) = 3 * a (n - 2) - 3 * a (n - 4) + a (n - 6) := by
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
-    have e2 : m + 8 - 2 = m + 6 := by omega
-    have e4 : m + 8 - 4 = m + 4 := by omega
-    have e6 : m + 8 - 6 = m + 2 := by omega
-    rw [e2, e4, e6]
-    rw [OMA.a270006_cf (m + 8) (by omega), OMA.a270006_cf (m + 6) (by omega), OMA.a270006_cf (m + 4) (by omega), OMA.a270006_cf (m + 2) (by omega)]
+    simp (disch := omega) only [Nat.add_sub_assoc, OMA.a270006_cf]
+    norm_num
     push_cast
     ring
-  · have hP : (((1 - X) ^ 3 * (1 + X) ^ 3) : ℚ⟦X⟧) = 1 - 3 * X ^ 2 + 3 * X ^ 4 - X ^ 6 := by ring
-    have hN : ((1 + 8 * X - 3 * X ^ 2 + 25 * X ^ 3 + 3 * X ^ 4 - 2 * X ^ 5 - X ^ 6 + X ^ 7) : ℚ⟦X⟧) = 1 + 8 * X - 3 * X ^ 2 + 25 * X ^ 3 + 3 * X ^ 4 - 2 * X ^ 5 - X ^ 6 + X ^ 7 := by ring
-    rw [hP, hN]
-    have k2 : (2 : ℚ⟦X⟧) = C (2 : ℚ) := (map_ofNat C 2).symm
-    have k3 : (3 : ℚ⟦X⟧) = C (3 : ℚ) := (map_ofNat C 3).symm
-    have k8 : (8 : ℚ⟦X⟧) = C (8 : ℚ) := (map_ofNat C 8).symm
-    have k25 : (25 : ℚ⟦X⟧) = C (25 : ℚ) := (map_ofNat C 25).symm
-    have e1 : PowerSeries.mk (fun n => (a n : ℚ)) * (1 - 3 * X ^ 2 + 3 * X ^ 4 - X ^ 6) =
-    PowerSeries.mk (fun n => (a n : ℚ)) - (3 : ℚ⟦X⟧) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 2) + (3 : ℚ⟦X⟧) * (PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 4) - PowerSeries.mk (fun n => (a n : ℚ)) * X ^ 6 := by ring
-    have e2 : (1 + 8 * X - 3 * X ^ 2 + 25 * X ^ 3 + 3 * X ^ 4 - 2 * X ^ 5 - X ^ 6 + X ^ 7 : ℚ⟦X⟧) =
-    1 * X ^ 0 + (8 : ℚ⟦X⟧) * (1 * X ^ 1) - (3 : ℚ⟦X⟧) * (1 * X ^ 2) + (25 : ℚ⟦X⟧) * (1 * X ^ 3) + (3 : ℚ⟦X⟧) * (1 * X ^ 4) - (2 : ℚ⟦X⟧) * (1 * X ^ 5) - 1 * X ^ 6 + 1 * X ^ 7 := by ring
-    rw [e1, e2, k2, k3, k8, k25]
+  refine ⟨?_, ?_, ?_, recA, ?_⟩
+  · intro n hn
+    rw [OMA.a270006_cf n hn]
+    ring
+  · intro n hn he
+    rw [OMA.a270006_cf n hn, he.neg_one_pow]
+    ring
+  · intro n hn ho
+    rw [OMA.a270006_cf n hn, ho.neg_one_pow]
+    ring
+  · have hD : ((1 - X) ^ 3 * (1 + X) ^ 3 : ℚ⟦X⟧) =
+        1 - C 3 * X ^ 2 + C 3 * X ^ 4 - X ^ 6 := by
+      simp only [map_ofNat]; ring
+    have hN : (1 + 8 * X - 3 * X ^ 2 + 25 * X ^ 3 + 3 * X ^ 4 - 2 * X ^ 5 - X ^ 6 + X ^ 7 : ℚ⟦X⟧) =
+        1 + C 8 * X ^ 1 - C 3 * X ^ 2 + C 25 * X ^ 3 + C 3 * X ^ 4 - C 2 * X ^ 5 - X ^ 6 + X ^ 7 := by
+      simp only [map_ofNat, pow_one]
+    -- Source: https://github.com/lefttosolve2/open-math-agents/blob/db2ee8198b73369ddd1a53cc1747ab686525ed93/proofs/oeis-a270934.lean (coeff_term)
+    have term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
+        coeff n (mk f * (C c * X ^ k)) = if k ≤ n then c * f (n - k) else 0 := by
+      rw [← mul_assoc, mul_comm (mk f) (C c), mul_assoc, coeff_C_mul, coeff_mul_X_pow']
+      split_ifs <;> simp [coeff_mk]
+    rw [hD, hN]
     ext n
-    simp only [map_add, map_sub, map_neg, coeff_C_mul, coeff_mul_X_pow', coeff_one, coeff_mk]
-    match n with
-    | 0 => simp [v0] <;> norm_num
-    | 1 => simp [v0, v1] <;> norm_num
-    | 2 => simp [v0, v1, v2] <;> norm_num
-    | 3 => simp [v0, v1, v2, v3] <;> norm_num
-    | 4 => simp [v0, v1, v2, v3, v4] <;> norm_num
-    | 5 => simp [v0, v1, v2, v3, v4, v5] <;> norm_num
-    | 6 => simp [v0, v1, v2, v3, v4, v5, v6] <;> norm_num
-    | 7 => simp [v0, v1, v2, v3, v4, v5, v6, v7] <;> norm_num
-    | (m + 8) =>
-      have hq := hgf m
-      have s1 : m + 8 - 1 = m + 7 := by omega
-      have c1 : (1 : ℕ) ≤ m + 8 := by omega
-      have t1 : ¬ (m + 7 = 0) := by omega
-      have s2 : m + 8 - 2 = m + 6 := by omega
-      have c2 : (2 : ℕ) ≤ m + 8 := by omega
-      have t2 : ¬ (m + 6 = 0) := by omega
-      have s3 : m + 8 - 3 = m + 5 := by omega
-      have c3 : (3 : ℕ) ≤ m + 8 := by omega
-      have t3 : ¬ (m + 5 = 0) := by omega
-      have s4 : m + 8 - 4 = m + 4 := by omega
-      have c4 : (4 : ℕ) ≤ m + 8 := by omega
-      have t4 : ¬ (m + 4 = 0) := by omega
-      have s5 : m + 8 - 5 = m + 3 := by omega
-      have c5 : (5 : ℕ) ≤ m + 8 := by omega
-      have t5 : ¬ (m + 3 = 0) := by omega
-      have s6 : m + 8 - 6 = m + 2 := by omega
-      have c6 : (6 : ℕ) ≤ m + 8 := by omega
-      have t6 : ¬ (m + 2 = 0) := by omega
-      have s7 : m + 8 - 7 = m + 1 := by omega
-      have c7 : (7 : ℕ) ≤ m + 8 := by omega
-      have t7 : ¬ (m + 1 = 0) := by omega
-      have s8 : m + 8 - 8 = m := by omega
-      have c8 : (8 : ℕ) ≤ m + 8 := by omega
-      have t0 : ¬ (m + 8 = 0) := by omega
-      simp only [s1, c1, t1, s2, c2, t2, s3, c3, t3, s4, c4, t4, s5, c5, t5, s6, c6, t6, s7, c7, t7, s8, c8, t0, if_true, zero_le, if_false, Nat.sub_zero]
-      rw [hq]; ring
+    simp only [mul_add, mul_sub, mul_one, map_add, map_sub, term, coeff_C,
+      coeff_mul_X_pow', coeff_mk, coeff_one, coeff_X_pow]
+    by_cases h : n < 8
+    · interval_cases n <;>
+        simp (disch := decide) [OMA.a270006_v0, OMA.a270006_v1, OMA.a270006_cf] <;> norm_num
+    · simp (disch := omega) only [if_pos, if_neg]
+      linarith only [recA n (by omega)]

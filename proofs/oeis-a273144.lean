@@ -93,74 +93,27 @@ lemma tr_q (t : ℕ) (i j : ℤ) : q (t + 1) i j = Nat.testBit 597 ((q t i j).to
       (q t i (j - 1)).toNat)) := by
   unfold q
   set d := i.natAbs + j.natAbs
-  set x1 := (i + 1).natAbs + j.natAbs
-  set x2 := (i - 1).natAbs + j.natAbs
-  set x3 := i.natAbs + (j + 1).natAbs
-  set x4 := i.natAbs + (j - 1).natAbs
-  rcases lt_trichotomy i 0 with hi | hi | hi <;> rcases lt_trichotomy j 0 with hj | hj | hj
-  · have e1 : x1 = (d) - 1 := by omega
-    have e2 : x2 = (d) + 1 := by omega
-    have e3 : x3 = (d) - 1 := by omega
-    have e4 : x4 = (d) + 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (d) 2 2 (by omega)]
-    congr 1
-    ring
-  · have e1 : x1 = (d) - 1 := by omega
-    have e2 : x2 = (d) + 1 := by omega
-    have e3 : x3 = (d) + 1 := by omega
-    have e4 : x4 = (d) + 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (d) 1 3 (by omega)]
-    congr 1
-    ring
-  · have e1 : x1 = (d) - 1 := by omega
-    have e2 : x2 = (d) + 1 := by omega
-    have e3 : x3 = (d) + 1 := by omega
-    have e4 : x4 = (d) - 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (d) 2 2 (by omega)]
-    congr 1
-    ring
-  · have e1 : x1 = (d) + 1 := by omega
-    have e2 : x2 = (d) + 1 := by omega
-    have e3 : x3 = (d) - 1 := by omega
-    have e4 : x4 = (d) + 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (d) 1 3 (by omega)]
-    congr 1
-    ring
-  · have e1 : x1 = (d) + 1 := by omega
-    have e2 : x2 = (d) + 1 := by omega
-    have e3 : x3 = (d) + 1 := by omega
-    have e4 : x4 = (d) + 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (d) 0 4 (by omega)]
-    congr 1
-    ring
-  · have e1 : x1 = (d) + 1 := by omega
-    have e2 : x2 = (d) + 1 := by omega
-    have e3 : x3 = (d) + 1 := by omega
-    have e4 : x4 = (d) - 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (d) 1 3 (by omega)]
-    congr 1
-    ring
-  · have e1 : x1 = (d) + 1 := by omega
-    have e2 : x2 = (d) - 1 := by omega
-    have e3 : x3 = (d) - 1 := by omega
-    have e4 : x4 = (d) + 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (d) 2 2 (by omega)]
-    congr 1
-    ring
-  · have e1 : x1 = (d) + 1 := by omega
-    have e2 : x2 = (d) - 1 := by omega
-    have e3 : x3 = (d) + 1 := by omega
-    have e4 : x4 = (d) + 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (d) 1 3 (by omega)]
-    congr 1
-    ring
-  · have e1 : x1 = (d) + 1 := by omega
-    have e2 : x2 = (d) - 1 := by omega
-    have e3 : x3 = (d) + 1 := by omega
-    have e4 : x4 = (d) - 1 := by omega
-    rw [e1, e2, e3, e4, rad_gen t (d) 2 2 (by omega)]
-    congr 1
-    ring
+  -- In each coordinate the outward step increases the radius.
+  -- The other step decreases it unless that coordinate is zero.
+  have pair (x : ℤ) (y : ℕ) (h : x.natAbs + y = d) :
+      (v t ((x + 1).natAbs + y)).toNat + (v t ((x - 1).natAbs + y)).toNat =
+        (v t (d + 1)).toNat + (v t (if x = 0 then d + 1 else d - 1)).toNat := by
+    rcases lt_trichotomy x 0 with hx | hx | hx
+    · rw [if_neg (by omega), show (x + 1).natAbs + y = d - 1 by omega,
+          show (x - 1).natAbs + y = d + 1 by omega, add_comm]
+    · rw [if_pos hx, show (x + 1).natAbs + y = d + 1 by omega,
+          show (x - 1).natAbs + y = d + 1 by omega]
+    · rw [if_neg (by omega), show (x + 1).natAbs + y = d + 1 by omega,
+          show (x - 1).natAbs + y = d - 1 by omega]
+  rw [add_assoc ((v t ((i + 1).natAbs + j.natAbs)).toNat + _),
+      pair i j.natAbs rfl, Nat.add_comm i.natAbs (j + 1).natAbs,
+      Nat.add_comm i.natAbs (j - 1).natAbs, pair j i.natAbs (by omega)]
+  by_cases hi : i = 0 <;> by_cases hj : j = 0 <;>
+    simp only [hi, hj, if_true, if_false]
+  · rw [rad_gen t d 0 4 (by omega)]; congr 1; ring
+  · rw [rad_gen t d 1 3 (by omega)]; congr 1; ring
+  · rw [rad_gen t d 1 3 (by omega)]; congr 1; ring
+  · rw [rad_gen t d 2 2 (by omega)]; congr 1; ring
 
 lemma cN (t : ℕ) : ∀ i j, cell 597 t i j = q t i j := by
   induction t with
@@ -347,22 +300,6 @@ lemma C7 : Cn 7 = 193 := by rw [C_odd 3 (by norm_num), C3]
 
 lemma a_eq (n : ℕ) : (a n : ℚ) = (Cn n : ℚ) := by tauto
 
-lemma e0 : (a 0 : ℚ) = 1 := by tauto
-
-lemma e1 : (a 1 : ℚ) = 8 := by tauto
-
-lemma e2 : (a 2 : ℚ) = 20 := by tauto
-
-lemma e3 : (a 3 : ℚ) = 41 := by tauto
-
-lemma e4 : (a 4 : ℚ) = 57 := by tauto
-
-lemma e5 : (a 5 : ℚ) = 104 := by constructor <;> grind
-
-lemma e6 : (a 6 : ℚ) = 116 := by simp [a_eq, C6]
-
-lemma e7 : (a 7 : ℚ) = 193 := by simp [a_eq, C7]
-
 lemma recQ (m : ℕ) : (a (m + 8) : ℚ) = 2 * a (m + 6) - 2 * a (m + 2) + a m := by
   rw [a_eq, a_eq, a_eq, a_eq]
   have h := C_rec m
@@ -394,15 +331,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273144.main := by
     rw [hD, hN]
     ext n
     simp only [mul_add, map_add, coeff_term, coeff_C_mul_X_pow]
-    rcases n with _ | _ | _ | _ | _ | _ | _ | _ | n
-    · norm_num [e0]
-    · norm_num [e1]
-    · norm_num [e0, e2]
-    · norm_num [e1, e3]
-    · norm_num [e2, e4]
-    · norm_num [e3, e5]
-    · norm_num [e0, e4, e6]
-    · norm_num [e1, e5, e7]
-    · have hr := recQ (n)
-      simp [show n + 8 - 2 = n + 6 by omega, show n + 8 - 6 = n + 2 by omega, show n + 8 - 8 = n by omega]
-      linarith
+    by_cases h : n < 8
+    · interval_cases n <;> norm_num [a_eq, C0, C1, C2, C3, C4, C5, C6, C7]
+    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 8 := ⟨n - 8, by omega⟩
+      simp (disch := omega) only [if_pos, if_neg, Nat.add_sub_assoc, Nat.sub_zero]
+      norm_num
+      linarith only [recQ m]

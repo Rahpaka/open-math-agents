@@ -370,162 +370,6 @@ theorem cR3 (q : ℕ) : (onCount 597 (4 * q + 3) : ℚ) = (41 : ℚ) * (q : ℚ)
   simp only [U3]
   grind
 
-theorem cV0 : (onCount 597 0 : ℚ) = 1 := by tauto
-
-theorem cV1 : (onCount 597 1 : ℚ) = 8 := by tauto
-
-theorem cV2 : (onCount 597 2 : ℚ) = 20 := by tauto
-
-theorem cV3 : (onCount 597 3 : ℚ) = 41 := by tauto
-
-theorem cV4 : (onCount 597 4 : ℚ) = 57 := by tauto
-
-theorem cV5 : (onCount 597 5 : ℚ) = 104 := by constructor <;> grind
-
-theorem cV6 : (onCount 597 6 : ℚ) = 116 := by
-  have h := cR2 1
-  grind
-
-theorem cV7 : (onCount 597 7 : ℚ) = 193 := by
-  have h := cR3 1
-  grind
-
-theorem cV8 : (onCount 597 8 : ℚ) = 193 := by
-  have h := cR0 2 (by norm_num)
-  grind
-
-theorem cV9 : (onCount 597 9 : ℚ) = 312 := by
-  have h := cR1 2
-  grind
-
-theorem cV10 : (onCount 597 10 : ℚ) = 292 := by
-  have h := cR2 2
-  grind
-
-theorem cV11 : (onCount 597 11 : ℚ) = 457 := by
-  have h := cR3 2
-  grind
-
-theorem cV12 : (onCount 597 12 : ℚ) = 409 := by
-  have h := cR0 3 (by norm_num)
-  grind
-
-theorem cV13 : (onCount 597 13 : ℚ) = 632 := by
-  have h := cR1 3
-  grind
-
-theorem cV14 : (onCount 597 14 : ℚ) = 548 := by
-  have h := cR2 3
-  grind
-
-theorem cV15 : (onCount 597 15 : ℚ) = 833 := by
-  have h := cR3 3
-  grind
-
-theorem cV16 : (onCount 597 16 : ℚ) = 705 := by
-  have h := cR0 4 (by norm_num)
-  grind
-
-theorem cV17 : (onCount 597 17 : ℚ) = 1064 := by
-  have h := cR1 4
-  grind
-
-theorem cV18 : (onCount 597 18 : ℚ) = 884 := by
-  have h := cR2 4
-  grind
-
-theorem cV19 : (onCount 597 19 : ℚ) = 1321 := by
-  have h := cR3 4
-  grind
-
-theorem cV20 : (onCount 597 20 : ℚ) = 1081 := by
-  have h := cR0 5 (by norm_num)
-  grind
-
-theorem cV21 : (onCount 597 21 : ℚ) = 1608 := by
-  have h := cR1 5
-  grind
-
-theorem cV22 : (onCount 597 22 : ℚ) = 1300 := by
-  have h := cR2 5
-  grind
-
-theorem cV23 : (onCount 597 23 : ℚ) = 1921 := by
-  have h := cR3 5
-  grind
-
-theorem cV24 : (onCount 597 24 : ℚ) = 1537 := by
-  have h := cR0 6 (by norm_num)
-  grind
-
-theorem cV25 : (onCount 597 25 : ℚ) = 2264 := by
-  have h := cR1 6
-  grind
-
-theorem cV26 : (onCount 597 26 : ℚ) = 1796 := by
-  have h := cR2 6
-  grind
-
-theorem cV27 : (onCount 597 27 : ℚ) = 2633 := by
-  have h := cR3 6
-  grind
-
-theorem cV28 : (onCount 597 28 : ℚ) = 2073 := by
-  have h := cR0 7 (by norm_num)
-  grind
-
-theorem cV29 : (onCount 597 29 : ℚ) = 3032 := by
-  have h := cR1 7
-  grind
-
-theorem cV30 : (onCount 597 30 : ℚ) = 2372 := by
-  have h := cR2 7
-  grind
-
-theorem cV31 : (onCount 597 31 : ℚ) = 3457 := by
-  have h := cR3 7
-  grind
-
-theorem cV32 : (onCount 597 32 : ℚ) = 2689 := by
-  have h := cR0 8 (by norm_num)
-  grind
-
-theorem cV33 : (onCount 597 33 : ℚ) = 3912 := by
-  have h := cR1 8
-  grind
-
-theorem cV34 : (onCount 597 34 : ℚ) = 3028 := by
-  have h := cR2 8
-  grind
-
-theorem cV35 : (onCount 597 35 : ℚ) = 4393 := by
-  have h := cR3 8
-  grind
-
-theorem cV36 : (onCount 597 36 : ℚ) = 3385 := by
-  have h := cR0 9 (by norm_num)
-  grind
-
-theorem cV37 : (onCount 597 37 : ℚ) = 4904 := by
-  have h := cR1 9
-  grind
-
-theorem cV38 : (onCount 597 38 : ℚ) = 3764 := by
-  have h := cR2 9
-  grind
-
-theorem cV39 : (onCount 597 39 : ℚ) = 5441 := by
-  have h := cR3 9
-  grind
-
-theorem cV40 : (onCount 597 40 : ℚ) = 4161 := by
-  have h := cR0 10 (by norm_num)
-  grind
-
-theorem cV41 : (onCount 597 41 : ℚ) = 6008 := by
-  have h := cR1 10
-  grind
-
 theorem aV0 : (a 0 : ℚ) = 7 := by tauto
 
 theorem aV1 : (a 1 : ℚ) = 12 := by tauto
@@ -533,228 +377,6 @@ theorem aV1 : (a 1 : ℚ) = 12 := by tauto
 theorem aV2 : (a 2 : ℚ) = 21 := by tauto
 
 theorem aV3 : (a 3 : ℚ) = 16 := by tauto
-
-theorem aV4 : (a 4 : ℚ) = 47 := by
-  simp only [a]
-  push_cast
-  rw [cV5, cV4]
-  ring
-
-theorem aV5 : (a 5 : ℚ) = 12 := by
-  simp only [a]
-  push_cast
-  rw [cV6, cV5]
-  ring
-
-theorem aV6 : (a 6 : ℚ) = 77 := by
-  simp only [a]
-  push_cast
-  rw [cV7, cV6]
-  ring
-
-theorem aV7 : (a 7 : ℚ) = 0 := by
-  simp only [a]
-  push_cast
-  rw [cV8, cV7]
-  ring
-
-theorem aV8 : (a 8 : ℚ) = 119 := by
-  simp only [a]
-  push_cast
-  rw [cV9, cV8]
-  ring
-
-theorem aV9 : (a 9 : ℚ) = -20 := by
-  simp only [a]
-  push_cast
-  rw [cV10, cV9]
-  ring
-
-theorem aV10 : (a 10 : ℚ) = 165 := by
-  simp only [a]
-  push_cast
-  rw [cV11, cV10]
-  ring
-
-theorem aV11 : (a 11 : ℚ) = -48 := by
-  simp only [a]
-  push_cast
-  rw [cV12, cV11]
-  ring
-
-theorem aV12 : (a 12 : ℚ) = 223 := by
-  simp only [a]
-  push_cast
-  rw [cV13, cV12]
-  ring
-
-theorem aV13 : (a 13 : ℚ) = -84 := by
-  simp only [a]
-  push_cast
-  rw [cV14, cV13]
-  ring
-
-theorem aV14 : (a 14 : ℚ) = 285 := by
-  simp only [a]
-  push_cast
-  rw [cV15, cV14]
-  ring
-
-theorem aV15 : (a 15 : ℚ) = -128 := by
-  simp only [a]
-  push_cast
-  rw [cV16, cV15]
-  ring
-
-theorem aV16 : (a 16 : ℚ) = 359 := by
-  simp only [a]
-  push_cast
-  rw [cV17, cV16]
-  ring
-
-theorem aV17 : (a 17 : ℚ) = -180 := by
-  simp only [a]
-  push_cast
-  rw [cV18, cV17]
-  ring
-
-theorem aV18 : (a 18 : ℚ) = 437 := by
-  simp only [a]
-  push_cast
-  rw [cV19, cV18]
-  ring
-
-theorem aV19 : (a 19 : ℚ) = -240 := by
-  simp only [a]
-  push_cast
-  rw [cV20, cV19]
-  ring
-
-theorem aV20 : (a 20 : ℚ) = 527 := by
-  simp only [a]
-  push_cast
-  rw [cV21, cV20]
-  ring
-
-theorem aV21 : (a 21 : ℚ) = -308 := by
-  simp only [a]
-  push_cast
-  rw [cV22, cV21]
-  ring
-
-theorem aV22 : (a 22 : ℚ) = 621 := by
-  simp only [a]
-  push_cast
-  rw [cV23, cV22]
-  ring
-
-theorem aV23 : (a 23 : ℚ) = -384 := by
-  simp only [a]
-  push_cast
-  rw [cV24, cV23]
-  ring
-
-theorem aV24 : (a 24 : ℚ) = 727 := by
-  simp only [a]
-  push_cast
-  rw [cV25, cV24]
-  ring
-
-theorem aV25 : (a 25 : ℚ) = -468 := by
-  simp only [a]
-  push_cast
-  rw [cV26, cV25]
-  ring
-
-theorem aV26 : (a 26 : ℚ) = 837 := by
-  simp only [a]
-  push_cast
-  rw [cV27, cV26]
-  ring
-
-theorem aV27 : (a 27 : ℚ) = -560 := by
-  simp only [a]
-  push_cast
-  rw [cV28, cV27]
-  ring
-
-theorem aV28 : (a 28 : ℚ) = 959 := by
-  simp only [a]
-  push_cast
-  rw [cV29, cV28]
-  ring
-
-theorem aV29 : (a 29 : ℚ) = -660 := by
-  simp only [a]
-  push_cast
-  rw [cV30, cV29]
-  ring
-
-theorem aV30 : (a 30 : ℚ) = 1085 := by
-  simp only [a]
-  push_cast
-  rw [cV31, cV30]
-  ring
-
-theorem aV31 : (a 31 : ℚ) = -768 := by
-  simp only [a]
-  push_cast
-  rw [cV32, cV31]
-  ring
-
-theorem aV32 : (a 32 : ℚ) = 1223 := by
-  simp only [a]
-  push_cast
-  rw [cV33, cV32]
-  ring
-
-theorem aV33 : (a 33 : ℚ) = -884 := by
-  simp only [a]
-  push_cast
-  rw [cV34, cV33]
-  ring
-
-theorem aV34 : (a 34 : ℚ) = 1365 := by
-  simp only [a]
-  push_cast
-  rw [cV35, cV34]
-  ring
-
-theorem aV35 : (a 35 : ℚ) = -1008 := by
-  simp only [a]
-  push_cast
-  rw [cV36, cV35]
-  ring
-
-theorem aV36 : (a 36 : ℚ) = 1519 := by
-  simp only [a]
-  push_cast
-  rw [cV37, cV36]
-  ring
-
-theorem aV37 : (a 37 : ℚ) = -1140 := by
-  simp only [a]
-  push_cast
-  rw [cV38, cV37]
-  ring
-
-theorem aV38 : (a 38 : ℚ) = 1677 := by
-  simp only [a]
-  push_cast
-  rw [cV39, cV38]
-  ring
-
-theorem aV39 : (a 39 : ℚ) = -1280 := by
-  simp only [a]
-  push_cast
-  rw [cV40, cV39]
-  ring
-
-theorem aV40 : (a 40 : ℚ) = 1847 := by
-  simp only [a]
-  push_cast
-  rw [cV41, cV40]
-  ring
 
 theorem aR0 (q : ℕ) (hq : 1 ≤ q) : (a (4 * q) : ℚ) = (7 : ℚ) * (q : ℚ) ^ 0 + (24 : ℚ) * (q : ℚ) ^ 1 + (16 : ℚ) * (q : ℚ) ^ 2 := by
   simp only [a]
@@ -840,12 +462,22 @@ end OMA.CA_a273147
 
 open OMA.CA_a273147 OMA.S_oeis_a273147 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a273147.main := by
-  refine ⟨?_, ?_⟩
-  · intro n hn0
+  -- The four formulas already determine the next two blocks of differences.
+  have v4 := aR0 1 (by decide)
+  have v5 := aR1 1 (by decide)
+  have v6 := aR2 1 (by decide)
+  have v7 := aR3 1 (by decide)
+  have v8 := aR0 2 (by decide)
+  have v9 := aR1 2 (by decide)
+  have v10 := aR2 2 (by decide)
+  have v11 := aR3 2 (by decide)
+  norm_num at v4 v5 v6 v7 v8 v9 v10 v11
+  have recA (n : ℕ) (hn : 7 ≤ n) : (a n : ℚ) =
+      -a (n - 1) + a (n - 2) + a (n - 3) + a (n - 4) + a (n - 5) - a (n - 6) - a (n - 7) := by
     rcases Nat.lt_or_ge n 12 with h | h
-    · interval_cases n <;> norm_num [aV0, aV1, aV2, aV3, aV4, aV5, aV6, aV7, aV8, aV9, aV10, aV11, aV12, aV13, aV14, aV15, aV16, aV17, aV18, aV19, aV20, aV21, aV22, aV23, aV24, aV25, aV26, aV27, aV28, aV29, aV30, aV31, aV32, aV33, aV34, aV35, aV36, aV37, aV38, aV39, aV40]
-    · have := recD n h
-      linarith
+    · interval_cases n <;> norm_num [aV0, aV1, aV2, aV3, v4, v5, v6, v7, v8, v9, v10, v11]
+    · linarith only [recD n h]
+  refine ⟨recA, ?_⟩
   · have hL : mk (fun n => (a n : ℚ)) * ((1 - X) ^ 2 * (1 + X) ^ 3 * (1 + X ^ 2) : PowerSeries ℚ) = mk (fun n => (a n : ℚ)) + X ^ 1 * mk (fun n => (a n : ℚ)) - X ^ 2 * mk (fun n => (a n : ℚ)) - X ^ 3 * mk (fun n => (a n : ℚ)) - X ^ 4 * mk (fun n => (a n : ℚ)) - X ^ 5 * mk (fun n => (a n : ℚ)) + X ^ 6 * mk (fun n => (a n : ℚ)) + X ^ 7 * mk (fun n => (a n : ℚ)) := by
       try simp only [map_ofNat]
       ring
@@ -855,20 +487,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273147.main := by
     rw [hL, hR]
     ext k
     simp only [map_add, map_sub, coeff_C_mul, coeff_X_pow_mul', coeff_mk, coeff_X_pow, coeff_C]
-    rcases Nat.lt_or_ge k 12 with h | h
-    · interval_cases k <;> norm_num [aV0, aV1, aV2, aV3, aV4, aV5, aV6, aV7, aV8, aV9, aV10, aV11, aV12, aV13, aV14, aV15, aV16, aV17, aV18, aV19, aV20, aV21, aV22, aV23, aV24, aV25, aV26, aV27, aV28, aV29, aV30, aV31, aV32, aV33, aV34, aV35, aV36, aV37, aV38, aV39, aV40]
-    · have := recD k (by omega)
-      rw [if_pos (show 1 ≤ k by omega)]
-      rw [if_pos (show 2 ≤ k by omega)]
-      rw [if_pos (show 3 ≤ k by omega)]
-      rw [if_pos (show 4 ≤ k by omega)]
-      rw [if_pos (show 5 ≤ k by omega)]
-      rw [if_pos (show 6 ≤ k by omega)]
-      rw [if_pos (show 7 ≤ k by omega)]
-      rw [if_neg (show k ≠ 0 by omega)]
-      rw [if_neg (show k ≠ 1 by omega)]
-      rw [if_neg (show k ≠ 2 by omega)]
-      rw [if_neg (show k ≠ 3 by omega)]
-      rw [if_neg (show k ≠ 4 by omega)]
-      rw [if_neg (show k ≠ 5 by omega)]
-      linarith
+    by_cases h : k < 7
+    · interval_cases k <;> norm_num [aV0, aV1, aV2, aV3, v4, v5, v6]
+    · simp (disch := omega) only [if_pos, if_neg]
+      linarith only [recA k (by omega)]

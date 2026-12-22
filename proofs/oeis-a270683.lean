@@ -270,7 +270,17 @@ end OMA.CA_a270683
 
 open OMA.CA_a270683 OMA.S_oeis_a270683 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a270683.main := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  -- Past the numerator, the coefficient equation is exactly this recurrence.
+  have recA (n : ℕ) (hn : 7 ≤ n) : (a n : ℚ) =
+      2 * a (n - 1) + a (n - 2) - 4 * a (n - 3) + a (n - 4) + 2 * a (n - 5) - a (n - 6) := by
+    rcases hn.eq_or_lt with rfl | h
+    · norm_num [aV1, aV2, aV3, aV4, aV5, aV6, aV7]
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 8 := ⟨n - 8, by omega⟩
+    simp (disch := omega) only [Nat.add_sub_assoc, aG, G]
+    norm_num
+    push_cast
+    ring
+  refine ⟨?_, ?_, ?_, recA, ?_⟩
   · intro n hn0
     rcases Nat.lt_or_ge n 2 with h | h
     · interval_cases n
@@ -300,20 +310,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a270683.main := by
       rw [Odd.neg_one_pow hp]
       push_cast
       ring
-  · intro n hn0
-    rcases Nat.lt_or_ge n 8 with h | h
-    · interval_cases n <;> norm_num [aV0, aV1, aV2, aV3, aV4, aV5, aV6, aV7]
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 8 := ⟨n - 8, by omega⟩
-      rw [show k + 8 - 1 = k + 7 by omega]
-      rw [show k + 8 - 2 = k + 6 by omega]
-      rw [show k + 8 - 3 = k + 5 by omega]
-      rw [show k + 8 - 4 = k + 4 by omega]
-      rw [show k + 8 - 5 = k + 3 by omega]
-      rw [show k + 8 - 6 = k + 2 by omega]
-      rw [aG (k + 8) (by omega), aG (k + 7) (by omega), aG (k + 6) (by omega), aG (k + 5) (by omega), aG (k + 4) (by omega), aG (k + 3) (by omega), aG (k + 2) (by omega)]
-      simp only [G]
-      push_cast
-      ring
   · have hL : mk (fun n => (a n : ℚ)) * ((1 - X) ^ 4 * (1 + X) ^ 2 : PowerSeries ℚ) = mk (fun n => (a n : ℚ)) - C 2 * (X ^ 1 * mk (fun n => (a n : ℚ))) - X ^ 2 * mk (fun n => (a n : ℚ)) + C 4 * (X ^ 3 * mk (fun n => (a n : ℚ))) - X ^ 4 * mk (fun n => (a n : ℚ)) - C 2 * (X ^ 5 * mk (fun n => (a n : ℚ))) + X ^ 6 * mk (fun n => (a n : ℚ)) := by
       try simp only [map_ofNat]
       ring
@@ -323,28 +319,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a270683.main := by
     rw [hL, hR]
     ext k
     simp only [map_add, map_sub, map_neg, coeff_C_mul, coeff_X_pow_mul', coeff_mk, coeff_X_pow, coeff_one, coeff_C]
-    rcases Nat.lt_or_ge k 8 with h | h
-    · interval_cases k <;> norm_num [aV0, aV1, aV2, aV3, aV4, aV5, aV6, aV7]
-    · obtain ⟨j, rfl⟩ : ∃ j, k = j + 8 := ⟨k - 8, by omega⟩
-      rw [if_pos (show 1 ≤ j + 8 by omega)]
-      rw [if_pos (show 2 ≤ j + 8 by omega)]
-      rw [if_pos (show 3 ≤ j + 8 by omega)]
-      rw [if_pos (show 4 ≤ j + 8 by omega)]
-      rw [if_pos (show 5 ≤ j + 8 by omega)]
-      rw [if_pos (show 6 ≤ j + 8 by omega)]
-      rw [if_neg (show j + 8 ≠ 0 by omega)]
-      rw [if_neg (show j + 8 ≠ 1 by omega)]
-      rw [if_neg (show j + 8 ≠ 2 by omega)]
-      rw [if_neg (show j + 8 ≠ 3 by omega)]
-      rw [if_neg (show j + 8 ≠ 4 by omega)]
-      rw [if_neg (show j + 8 ≠ 6 by omega)]
-      rw [show j + 8 - 1 = j + 7 by omega]
-      rw [show j + 8 - 2 = j + 6 by omega]
-      rw [show j + 8 - 3 = j + 5 by omega]
-      rw [show j + 8 - 4 = j + 4 by omega]
-      rw [show j + 8 - 5 = j + 3 by omega]
-      rw [show j + 8 - 6 = j + 2 by omega]
-      rw [aG (j + 8) (by omega), aG (j + 7) (by omega), aG (j + 6) (by omega), aG (j + 5) (by omega), aG (j + 4) (by omega), aG (j + 3) (by omega), aG (j + 2) (by omega)]
-      simp only [G]
-      push_cast
-      ring
+    by_cases h : k < 7
+    · interval_cases k <;> norm_num [aV0, aV1, aV2, aV3, aV4, aV5, aV6]
+    · simp (disch := omega) only [if_pos, if_neg]
+      linarith only [recA k (by omega)]
