@@ -3,18 +3,33 @@ import OMAStatements.S_oeis_a273443
 namespace OMA.S_oeis_a273443
 open PowerSeries
 
-theorem T (k : ℕ) : Nat.testBit 721 k = decide (k = 0 ∨ k = 4 ∨ k = 6 ∨ k = 7 ∨ k = 9) := by
-  by_cases h : k < 10
-  · interval_cases k <;> rfl
-  · rw [Nat.testBit_lt_two_pow ((by norm_num : 721 < 2^10).trans_le (Nat.pow_le_pow_right (by norm_num) (by omega)))]; simp; omega
+-- Evaluate the rule only after the neighborhood indicators have been fixed.
+lemma flag (p : Prop) [Decidable p] : decide p = if p then true else false := by
+  split <;> simp [*]
 
-theorem s1 (x y : ℤ) : state 1 x y = decide ¬(x = 0 ∧ -1 ≤ y ∧ y ≤ 1 ∨ y = 0 ∧ -1 ≤ x ∧ x ≤ 1) := by rw [state, T]; simp only [state, Bool.toNat, Bool.cond_eq_ite, decide_eq_true_eq, decide_eq_decide]; split_ifs <;> simp <;> omega
-theorem s2 (x y : ℤ) : state 2 x y = decide ¬((x = 1 ∨ x = -1) ∧ (y = 1 ∨ y = -1)) := by rw [state, T]; simp only [s1, Bool.toNat, Bool.cond_eq_ite, decide_eq_true_eq, decide_eq_decide]; split_ifs <;> simp <;> omega
-theorem s3 (x y : ℤ) : state 3 x y = decide (¬(-1 ≤ x ∧ x ≤ 1 ∧ -1 ≤ y ∧ y ≤ 1) ∨ x = 0 ∧ y = 0) := by rw [state, T]; simp only [s2, Bool.toNat, Bool.cond_eq_ite, decide_eq_true_eq, decide_eq_decide]; split_ifs <;> simp <;> omega
+set_option maxHeartbeats 5000000 in
 theorem s4 (t) (h : 3 < t) (x y : ℤ) : state t x y = decide ¬(x = 0 ∧ y = 0) := by
   induction t, h using Nat.le_induction generalizing x y with
-  | base => rw [state, T]; simp only [s3, Bool.toNat, Bool.cond_eq_ite, decide_eq_true_eq, decide_eq_decide]; split_ifs <;> simp <;> omega
-  | succ t _ ih => rw [state, T]; simp only [ih, Bool.toNat, Bool.cond_eq_ite, decide_eq_true_eq, decide_eq_decide]; split_ifs <;> simp <;> omega
+  | base =>
+    have s1 (x y : ℤ) : state 1 x y = decide ¬(x = 0 ∧ -1 ≤ y ∧ y ≤ 1 ∨ y = 0 ∧ -1 ≤ x ∧ x ≤ 1) := by
+      rw [state, flag]
+      simp only [state, Bool.toNat, Bool.cond_eq_ite, decide_eq_true_eq]
+      split_ifs <;> first | rfl | omega
+    have s2 (x y : ℤ) : state 2 x y = decide ¬((x = 1 ∨ x = -1) ∧ (y = 1 ∨ y = -1)) := by
+      rw [state, flag]
+      simp only [s1, Bool.toNat, Bool.cond_eq_ite, decide_eq_true_eq]
+      split_ifs <;> first | rfl | omega
+    have s3 (x y : ℤ) : state 3 x y = decide (¬(-1 ≤ x ∧ x ≤ 1 ∧ -1 ≤ y ∧ y ≤ 1) ∨ x = 0 ∧ y = 0) := by
+      rw [state, flag]
+      simp only [s2, Bool.toNat, Bool.cond_eq_ite, decide_eq_true_eq]
+      split_ifs <;> first | rfl | omega
+    rw [state, flag]
+    simp only [s3, Bool.toNat, Bool.cond_eq_ite, decide_eq_true_eq]
+    split_ifs <;> first | rfl | omega
+  | succ t _ ih =>
+    rw [state, flag]
+    simp only [ih, Bool.toNat, Bool.cond_eq_ite, decide_eq_true_eq]
+    split_ifs <;> first | rfl | omega
 
 theorem C (t) (h : 3 < t) : on t = 4 * t * (1 + t) := by
   rw [on]; convert Finset.card_erase_of_mem (s := .range (2*t+1) ×ˢ .range (2*t+1)) (a := (t,t)) (by simp; omega) using 2

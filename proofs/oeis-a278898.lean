@@ -373,19 +373,7 @@ theorem a_small : a 0 = 1 ∧ a 1 = 1 ∧ a 2 = 1 ∧ a 3 = 1111 ∧ a 4 = 100 �
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     (rw [a_tab _ (by norm_num)]; decide +kernel)
 
-theorem a_mid : (a 8 : ℚ) = 10100 ∧ (a 9 : ℚ) = 1111010111 ∧ (a 10 : ℚ) = 10100 ∧
-    (a 11 : ℚ) = 111111110111 ∧ (a 12 : ℚ) = 1010100 ∧ (a 13 : ℚ) = 11111101010111 ∧
-    (a 14 : ℚ) = 1010100 ∧ (a 15 : ℚ) = 1111111111010111 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 8 = 4 * 2 by rfl, a4 2 le_rfl]; norm_num
-  · rw [show 9 = 4 * 2 + 1 by rfl, a4_1 2 le_rfl]; norm_num
-  · rw [show 10 = 4 * 2 + 2 by rfl, a4_2 2 le_rfl]; norm_num
-  · rw [show 11 = 4 * 2 + 3 by rfl, a4_3 2 le_rfl]; norm_num
-  · rw [show 12 = 4 * 3 by rfl, a4 3 (by norm_num)]; norm_num
-  · rw [show 13 = 4 * 3 + 1 by rfl, a4_1 3 (by norm_num)]; norm_num
-  · rw [show 14 = 4 * 3 + 2 by rfl, a4_2 3 (by norm_num)]; norm_num
-  · rw [show 15 = 4 * 3 + 3 by rfl, a4_3 3 (by norm_num)]; norm_num
-
+set_option maxHeartbeats 1600000 in
 open PowerSeries in
 theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * ((1 - X) * (1 + X) * (1 - 10 * X) * (1 + 10 * X) *
     (1 - 10 * X ^ 2) * (1 + 10 * X ^ 2) : PowerSeries ℚ) = 1 + X - 100 * X ^ 2 + 1010 * X ^ 3 - X ^ 4 -
@@ -394,30 +382,21 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) * ((1 - X) * (1 + X) * (1 - 1
   have hD : ((1 - X) * (1 + X) * (1 - 10 * X) * (1 + 10 * X) * (1 - 10 * X ^ 2) * (1 + 10 * X ^ 2) :
       PowerSeries ℚ) = 1 - C 101 * X ^ 2 + C 10100 * X ^ 6 - C 10000 * X ^ 8 := by
     simp only [map_ofNat]; ring
-  have hN : (1 + X - 100 * X ^ 2 + 1010 * X ^ 3 - X ^ 4 - 2100 * X ^ 5 - 1000 * X ^ 7 + 10200 * X ^ 8 +
-      100000 * X ^ 9 - 10000 * X ^ 10 + 100000 * X ^ 11 - 1010000 * X ^ 12 - 10100000 * X ^ 13 +
-      1000000 * X ^ 14 + 10000000 * X ^ 15 : PowerSeries ℚ) = 1 + X ^ 1 - C 100 * X ^ 2 + C 1010 * X ^ 3 -
-      X ^ 4 - C 2100 * X ^ 5 - C 1000 * X ^ 7 + C 10200 * X ^ 8 + C 100000 * X ^ 9 - C 10000 * X ^ 10 +
-      C 100000 * X ^ 11 - C 1010000 * X ^ 12 - C 10100000 * X ^ 13 + C 1000000 * X ^ 14 +
-      C 10000000 * X ^ 15 := by
-    simp only [map_ofNat, pow_one]
-  rw [hD, hN]
+  rw [hD]
   ext n
-  simp only [map_sub, map_add, coeff_C_mul_X_pow, coeff_one, coeff_X_pow]
-  simp only [mul_sub, mul_add, mul_one, map_sub, map_add, mul_left_comm (mk _) (C _),
-    coeff_C_mul, coeff_mul_X_pow', coeff_mk]
-  obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ := a_small
-  obtain ⟨h8, h9, h10, h11, h12, h13, h14, h15⟩ := a_mid
-  rcases Nat.lt_or_ge n 16 with h | h
-  · interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15] <;>
-      norm_num
-  · have := recur n h
-    simp only [show 2 ≤ n by omega, show 6 ≤ n by omega, show 8 ≤ n by omega, ↓reduceIte,
-      show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega,
-      show n ≠ 4 by omega, show n ≠ 5 by omega, show n ≠ 7 by omega, show n ≠ 8 by omega,
-      show n ≠ 9 by omega, show n ≠ 10 by omega, show n ≠ 11 by omega, show n ≠ 12 by omega,
-      show n ≠ 13 by omega, show n ≠ 14 by omega, show n ≠ 15 by omega]
-    linarith
+  simp only [mul_sub, mul_add, mul_one, ← map_ofNat (C (R := ℚ)), map_add, map_sub,
+    coeff_C_mul, mul_left_comm _ (C _), coeff_mul_X_pow', coeff_X_pow,
+    coeff_X, coeff_C, coeff_one, coeff_mk]
+  by_cases h : n < 16
+  · -- After the initial table use two complete periods of the four formulas.
+    have block := fun q (hq : 2 ≤ q) =>
+      And.intro (a4 q hq) (And.intro (a4_1 q hq) (And.intro (a4_2 q hq) (a4_3 q hq)))
+    have b2 := block 2 le_rfl
+    have b3 := block 3 (by decide)
+    norm_num at b2 b3
+    interval_cases n <;> norm_num [a_small, b2, b3]
+  · simp (disch := omega) only [if_pos, if_neg]
+    linarith only [recur n (by omega)]
 
 end A278898P
 

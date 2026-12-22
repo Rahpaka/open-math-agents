@@ -12,9 +12,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273747.main := by
       have := ih x y
       simp only [state]
       rw [ih (x - 1) y, ih (x + 1) y, ih x (y - 1), ih x (y + 1)]
-      · cases h0 : state 918 t x y <;> cases h1 : f t (x - 1) y <;> cases h2 : f t (x + 1) y <;>
-          cases h3 : f t x (y - 1) <;> cases h4 : f t x (y + 1) <;> cases h5 : f (t + 1) x y <;>
-          first | decide | simp_all [f] <;> omega
+      · simp only [Bool.toNat, Bool.cond_eq_ite]
+        cases hf : f (t + 1) x y <;> split_ifs <;> first | rfl | simp_all [f] <;> omega
       all_goals simp [f] at h ⊢; omega
   have e (t) : state 982 t = state 918 t := by
     induction t with
@@ -27,7 +26,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273747.main := by
       have := k t (x + 1) y
       have := k t x (y - 1)
       have := k t x (y + 1)
-      cases h6 : state 918 t x y <;> cases h7 : state 918 t (x - 1) y <;> cases h8 : state 918 t (x + 1) y <;>
-        cases h9 : state 918 t x (y - 1) <;> cases h10 : state 918 t x (y + 1) <;>
-        first | decide | simp_all [f] <;> omega
+      -- Bit 6 differs: an off center with exactly three on neighbors.
+      simp only [Bool.toNat, Bool.cond_eq_ite]
+      split_ifs <;> first | rfl | simp_all [f] <;> omega
   simp [a, count, e]

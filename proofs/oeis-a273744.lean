@@ -4,55 +4,19 @@ namespace OMA.S_oeis_a273744
 
 open PowerSeries
 
-
-
-
-theorem testBit901 (k : ℕ) :
-    Nat.testBit 901 k = decide (k = 0 ∨ k = 2 ∨ k = 7 ∨ k = 8 ∨ k = 9) := by
-  rcases Nat.lt_or_ge k 10 with h | h
-  · interval_cases k <;> decide
-  · rw [Nat.testBit_eq_false_of_lt (lt_of_lt_of_le (by norm_num : 901 < 2 ^ 10)
-      (Nat.pow_le_pow_right (by norm_num) h))]
-    simp; omega
-
-theorem step (t : ℕ) (P Q : ℤ → ℤ → Prop) [∀ x y, Decidable (P x y)] [∀ x y, Decidable (Q x y)]
-    (hP : ∀ x y, state t x y = decide (P x y))
-    (hQ : ∀ x y, (Q x y ↔ (let k := (if P x y then 1 else 0) + 2 * ((if P (x - 1) y then 1 else 0)
-      + (if P (x + 1) y then 1 else 0) + (if P x (y - 1) then 1 else 0)
-      + (if P x (y + 1) then 1 else 0)); k = 0 ∨ k = 2 ∨ k = 7 ∨ k = 8 ∨ k = 9))) :
-    ∀ x y, state (t + 1) x y = decide (Q x y) := by
-  intro x y
-  show Nat.testBit 901 _ = _
-  rw [testBit901, hP, hP, hP, hP, hP]
-  apply Bool.decide_congr
-  rw [hQ]
-  simp only [Bool.toNat, decide_eq_true_eq, cond_eq_if]
-
-def P0 (x y : ℤ) : Prop := x = 0 ∧ y = 0
-def P1 (x y : ℤ) : Prop := ¬ (x = 0 ∧ y = 0)
-def PT (_ _ : ℤ) : Prop := True
-
-instance (x y : ℤ) : Decidable (P0 x y) := by unfold P0; infer_instance
-instance (x y : ℤ) : Decidable (P1 x y) := by unfold P1; infer_instance
-instance (x y : ℤ) : Decidable (PT x y) := by unfold PT; infer_instance
-
-theorem stage1 : ∀ x y, state 1 x y = decide (P1 x y) := by
-  apply step 0 P0 P1 (fun x y => rfl)
-  intro x y
-  by_cases h1 : P0 x y <;> by_cases h2 : P0 (x - 1) y <;> by_cases h3 : P0 (x + 1) y <;>
-    by_cases h4 : P0 x (y - 1) <;> by_cases h5 : P0 x (y + 1) <;>
-    simp [h1, h2, h3, h4, h5] <;> simp only [P0, P1] at * <;> omega
-
-theorem stage2 : ∀ x y, state 2 x y = decide (PT x y) := by
-  apply step 1 P1 PT stage1
-  intro x y
-  by_cases h1 : P1 x y <;> by_cases h2 : P1 (x - 1) y <;> by_cases h3 : P1 (x + 1) y <;>
-    by_cases h4 : P1 x (y - 1) <;> by_cases h5 : P1 x (y + 1) <;>
-    simp [h1, h2, h3, h4, h5, PT] <;> simp only [P1] at * <;> omega
-
+-- At step one only the origin is off. One more update fills the plane.
+set_option maxHeartbeats 1200000 in
 theorem stage_ge (t : ℕ) (ht : 2 ≤ t) : ∀ x y, state t x y = true := by
   induction t, ht using Nat.le_induction with
-  | base => intro x y; rw [stage2]; rfl
+  | base =>
+    have first : ∀ x y, state 1 x y = if x = 0 ∧ y = 0 then false else true := by
+      intro x y
+      simp only [state, Bool.toNat, cond_eq_if, decide_eq_true_eq]
+      split_ifs <;> first | rfl | omega
+    intro x y
+    rw [state]
+    simp only [first]
+    split_ifs <;> first | rfl | omega
   | succ t _ ih =>
     intro x y
     show Nat.testBit 901 _ = _

@@ -31,12 +31,9 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273708.main := by
       intro x y
       simp only [update 873 (k + 2), update 889 (k + 2), fun i j => (ih i j).1.symm]
       by_cases p : (x + y - (k + 2 : ℕ)) % 2 = 0
-      · simp [(ih (x - 1) y).2 (by omega), (ih (x + 1) y).2 (by omega),
-          (ih x (y - 1)).2 (by omega), (ih x (y + 1)).2 (by omega), T]
+      · simp (disch := omega) [fun i j => (ih i j).2, T]
       · rw [(ih x y).2 p]
         exact ⟨O _ _ _ _, fun _ => by omega⟩
-  have E (k : ℕ) : stage 873 (k + 2) = stage 889 (k + 2) :=
-    funext fun x => funext fun y => (C k x y).1
   rintro (_ | _ | n)
   · decide
   · decide
@@ -45,4 +42,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273708.main := by
       simp only [pow_add]
       omega
     simp only [a, sampled, total, ← stage.eq_def]
-    rw [ht, E]
+    rw [ht]
+    simp only [fun k x y => (C k x y).1]

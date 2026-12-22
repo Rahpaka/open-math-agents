@@ -3,26 +3,25 @@ import OMAStatements.S_oeis_a273745
 set_option maxHeartbeats 0 in
 open OMA.S_oeis_a273745 Finset PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a273745.main := by
-  have U : ∀ r t f, stateOf r t = f → stateOf r (t + 1) = fun p => ruleOf r (f p) ((nbrs p).countP f) := fun r t f h => by subst h; rfl
+  let step (r : ℕ) (f : ℤ × ℤ → Bool) (p : ℤ × ℤ) := ruleOf r (f p) ((nbrs p).countP f)
+  let seed := fun p : ℤ × ℤ => decide (p = (0, 0))
+  let hole := fun p : ℤ × ℤ => decide ¬(p.1 = 0 ∧ p.2 = 0)
+  let cross := fun p : ℤ × ℤ =>
+    decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1))
+  let frame := fun p : ℤ × ℤ =>
+    decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0))
+  have U : ∀ r t f, stateOf r t = f → stateOf r (t + 1) = step r f :=
+    fun r t f h => by subst h; rfl
   have sp : ∀ x : ℤ, x < -2 ∨ x = -2 ∨ x = -1 ∨ x = 0 ∨ x = 1 ∨ x = 2 ∨ 2 < x := by omega
   obtain ⟨a1, a2, b1, b2, b3⟩ :
-      (fun p => ruleOf 901 (decide (p = (0, 0))) ((nbrs p).countP fun q => decide (q = (0, 0)))) =
-        (fun p : ℤ × ℤ => decide ¬(p.1 = 0 ∧ p.2 = 0)) ∧
-      (fun p => ruleOf 901 (decide ¬(p.1 = 0 ∧ p.2 = 0)) ((nbrs p).countP fun p => decide ¬(p.1 = 0 ∧ p.2 = 0))) = (fun _ => true) ∧
-      (fun p => ruleOf 643 (decide (p = (0, 0))) ((nbrs p).countP fun q => decide (q = (0, 0)))) =
-        (fun p : ℤ × ℤ => decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1))) ∧
-      (fun p => ruleOf 643 (decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1)))
-        ((nbrs p).countP fun p => decide ¬(p.1 = 0 ∧ (p.2 = 1 ∨ p.2 = -1) ∨ p.2 = 0 ∧ (p.1 = 1 ∨ p.1 = -1)))) =
-        (fun p : ℤ × ℤ => decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0))) ∧
-      (fun p => ruleOf 643 (decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0)))
-        ((nbrs p).countP fun p => decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0)))) =
-        (fun p : ℤ × ℤ => decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0))) := by
+      step 901 seed = hole ∧ step 901 hole = (fun _ => true) ∧
+      step 643 seed = cross ∧ step 643 cross = frame ∧ step 643 frame = frame := by
     refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> funext ⟨x, y⟩ <;> rcases sp x with h|h|h|h|h|h|h <;> rcases sp y with g|g|g|g|g|g|g <;>
-      simp (disch := omega) only [nbrs, List.countP_cons, List.countP_nil, Prod.mk.injEq, decide_eq_true, decide_eq_false] <;> decide
+      simp (disch := omega) only [step, seed, hole, cross, frame, nbrs, List.countP_cons, List.countP_nil, Prod.mk.injEq, decide_eq_true, decide_eq_false] <;> decide
   have T : ∀ t, stateOf 901 (t + 2) = (fun _ => true) ∧ stateOf 643 (t + 2) = fun p => decide ¬(-1 ≤ p.1 ∧ p.1 ≤ 1 ∧ -1 ≤ p.2 ∧ p.2 ≤ 1 ∧ ¬(p.1 = 0 ∧ p.2 = 0)) := by
     intro t; induction t with
     | zero => exact ⟨(U _ _ _ ((U _ _ _ rfl).trans a1)).trans a2, (U _ _ _ ((U _ _ _ rfl).trans b1)).trans b2⟩
-    | succ t ih => exact ⟨(U _ _ _ ih.1).trans (funext fun _ => by simp [ruleOf, nbrs]; decide), (U _ _ _ ih.2).trans b3⟩
+    | succ t ih => exact ⟨(U _ _ _ ih.1).trans (funext fun _ => by simp [step, ruleOf, nbrs]; decide), (U _ _ _ ih.2).trans b3⟩
   have E : ∀ t, state t = stateOf 901 t := fun t => by
     induction t with
     | zero => rfl

@@ -35,87 +35,43 @@ lemma far3 (i j : ℤ) (h : i < -0 ∨ 0 < i ∨ j < -0 ∨ 0 < j) : p3 i j = tr
   simp only [p3, decide_eq_true_eq]
   omega
 lemma far4 (i j : ℤ) : p4 i j = true := rfl
-def box1 : List ℤ := [-1, 0, 1]
-lemma mem_box1 (x : ℤ) (h1 : -1 ≤ x) (h2 : x ≤ 1) : x ∈ box1 := by
-  unfold box1
-  simp
-  omega
-lemma trbox_0_1 : ∀ i ∈ box1, ∀ j ∈ box1, p1 i j =
-    Nat.testBit 913 ((p0 i j).toNat + 2 * ((p0 (i + 1) j).toNat + (p0 (i - 1) j).toNat + (p0 i (j + 1)).toNat + (p0 i (j - 1)).toNat)) := by
-  decide
-lemma tr_0_1 (i j : ℤ) : p1 i j =
-    Nat.testBit 913 ((p0 i j).toNat + 2 * ((p0 (i + 1) j).toNat + (p0 (i - 1) j).toNat + (p0 i (j + 1)).toNat + (p0 i (j - 1)).toNat)) := by
-  by_cases h : (-1 ≤ i ∧ i ≤ 1) ∧ (-1 ≤ j ∧ j ≤ 1)
-  · exact trbox_0_1 i (mem_box1 i h.1.1 h.1.2) j (mem_box1 j h.2.1 h.2.2)
-  · rw [far1 i j (by omega), far0 i j (by omega), far0 (i + 1) j (by omega), far0 (i - 1) j (by omega),
-      far0 i (j + 1) (by omega), far0 i (j - 1) (by omega)]
+def update (f : ℤ → ℤ → Bool) (i j : ℤ) : Bool :=
+  Nat.testBit 913 ((f i j).toNat + 2 * ((f (i + 1) j).toNat + (f (i - 1) j).toNat +
+    (f i (j + 1)).toNat + (f i (j - 1)).toNat))
+
+-- Every exceptional cell of every stage lies in the central 3 by 3 square.
+-- Its one-step neighborhood suffices to check the entire transient.
+set_option maxHeartbeats 1600000 in
+lemma transitions (i j : ℤ) :
+    p1 i j = update p0 i j ∧ p2 i j = update p1 i j ∧
+    p3 i j = update p2 i j ∧ p4 i j = update p3 i j ∧ p4 i j = update p4 i j := by
+  by_cases h : -2 ≤ i ∧ i ≤ 2 ∧ -2 ≤ j ∧ j ≤ 2
+  · obtain ⟨a,b,c,d⟩ := h
+    interval_cases i <;> interval_cases j <;> decide
+  · simp (disch := omega) only [update, far0, far1, far2, far3, far4]
     decide
-def box2 : List ℤ := [-2, -1, 0, 1, 2]
-lemma mem_box2 (x : ℤ) (h1 : -2 ≤ x) (h2 : x ≤ 2) : x ∈ box2 := by
-  unfold box2
-  simp
-  omega
-lemma trbox_1_2 : ∀ i ∈ box2, ∀ j ∈ box2, p2 i j =
-    Nat.testBit 913 ((p1 i j).toNat + 2 * ((p1 (i + 1) j).toNat + (p1 (i - 1) j).toNat + (p1 i (j + 1)).toNat + (p1 i (j - 1)).toNat)) := by
-  decide
-lemma tr_1_2 (i j : ℤ) : p2 i j =
-    Nat.testBit 913 ((p1 i j).toNat + 2 * ((p1 (i + 1) j).toNat + (p1 (i - 1) j).toNat + (p1 i (j + 1)).toNat + (p1 i (j - 1)).toNat)) := by
-  by_cases h : (-2 ≤ i ∧ i ≤ 2) ∧ (-2 ≤ j ∧ j ≤ 2)
-  · exact trbox_1_2 i (mem_box2 i h.1.1 h.1.2) j (mem_box2 j h.2.1 h.2.2)
-  · rw [far2 i j (by omega), far1 i j (by omega), far1 (i + 1) j (by omega), far1 (i - 1) j (by omega),
-      far1 i (j + 1) (by omega), far1 i (j - 1) (by omega)]
-    decide
-lemma trbox_2_3 : ∀ i ∈ box2, ∀ j ∈ box2, p3 i j =
-    Nat.testBit 913 ((p2 i j).toNat + 2 * ((p2 (i + 1) j).toNat + (p2 (i - 1) j).toNat + (p2 i (j + 1)).toNat + (p2 i (j - 1)).toNat)) := by
-  decide
-lemma tr_2_3 (i j : ℤ) : p3 i j =
-    Nat.testBit 913 ((p2 i j).toNat + 2 * ((p2 (i + 1) j).toNat + (p2 (i - 1) j).toNat + (p2 i (j + 1)).toNat + (p2 i (j - 1)).toNat)) := by
-  by_cases h : (-2 ≤ i ∧ i ≤ 2) ∧ (-2 ≤ j ∧ j ≤ 2)
-  · exact trbox_2_3 i (mem_box2 i h.1.1 h.1.2) j (mem_box2 j h.2.1 h.2.2)
-  · rw [far3 i j (by omega), far2 i j (by omega), far2 (i + 1) j (by omega), far2 (i - 1) j (by omega),
-      far2 i (j + 1) (by omega), far2 i (j - 1) (by omega)]
-    decide
-lemma trbox_3_4 : ∀ i ∈ box1, ∀ j ∈ box1, p4 i j =
-    Nat.testBit 913 ((p3 i j).toNat + 2 * ((p3 (i + 1) j).toNat + (p3 (i - 1) j).toNat + (p3 i (j + 1)).toNat + (p3 i (j - 1)).toNat)) := by
-  decide
-lemma tr_3_4 (i j : ℤ) : p4 i j =
-    Nat.testBit 913 ((p3 i j).toNat + 2 * ((p3 (i + 1) j).toNat + (p3 (i - 1) j).toNat + (p3 i (j + 1)).toNat + (p3 i (j - 1)).toNat)) := by
-  by_cases h : (-1 ≤ i ∧ i ≤ 1) ∧ (-1 ≤ j ∧ j ≤ 1)
-  · exact trbox_3_4 i (mem_box1 i h.1.1 h.1.2) j (mem_box1 j h.2.1 h.2.2)
-  · rw [far4 i j, far3 i j (by omega), far3 (i + 1) j (by omega), far3 (i - 1) j (by omega),
-      far3 i (j + 1) (by omega), far3 i (j - 1) (by omega)]
-    decide
-lemma trbox_4_4 : ∀ i ∈ box1, ∀ j ∈ box1, p4 i j =
-    Nat.testBit 913 ((p4 i j).toNat + 2 * ((p4 (i + 1) j).toNat + (p4 (i - 1) j).toNat + (p4 i (j + 1)).toNat + (p4 i (j - 1)).toNat)) := by
-  decide
-lemma tr_4_4 (i j : ℤ) : p4 i j =
-    Nat.testBit 913 ((p4 i j).toNat + 2 * ((p4 (i + 1) j).toNat + (p4 (i - 1) j).toNat + (p4 i (j + 1)).toNat + (p4 i (j - 1)).toNat)) := by
-  by_cases h : (-1 ≤ i ∧ i ≤ 1) ∧ (-1 ≤ j ∧ j ≤ 1)
-  · exact trbox_4_4 i (mem_box1 i h.1.1 h.1.2) j (mem_box1 j h.2.1 h.2.2)
-  · rw [far4 i j, far4 (i + 1) j, far4 (i - 1) j,
-      far4 i (j + 1), far4 i (j - 1)]
-    decide
+
 open OMA.S_oeis_a273769 in
 lemma c0 : ∀ i j, cell 913 0 i j = p0 i j := by
   intro i j
   rfl
 open OMA.S_oeis_a273769 in
 lemma c1 : ∀ i j, cell 913 1 i j = p1 i j :=
-  step_gen 913 0 p0 p1 c0 tr_0_1
+  step_gen 913 0 p0 p1 c0 (fun i j => (transitions i j).1)
 open OMA.S_oeis_a273769 in
 lemma c2 : ∀ i j, cell 913 2 i j = p2 i j :=
-  step_gen 913 1 p1 p2 c1 tr_1_2
+  step_gen 913 1 p1 p2 c1 (fun i j => (transitions i j).2.1)
 open OMA.S_oeis_a273769 in
 lemma c3 : ∀ i j, cell 913 3 i j = p3 i j :=
-  step_gen 913 2 p2 p3 c2 tr_2_3
+  step_gen 913 2 p2 p3 c2 (fun i j => (transitions i j).2.2.1)
 open OMA.S_oeis_a273769 in
 lemma c4 : ∀ i j, cell 913 4 i j = p4 i j :=
-  step_gen 913 3 p3 p4 c3 tr_3_4
+  step_gen 913 3 p3 p4 c3 (fun i j => (transitions i j).2.2.2.1)
 open OMA.S_oeis_a273769 in
 lemma cN (t : ℕ) (ht : 4 ≤ t) : ∀ i j, cell 913 t i j = p4 i j := by
   induction t, ht using Nat.le_induction with
   | base => exact c4
-  | succ k hk ih => exact step_gen 913 k p4 p4 ih tr_4_4
+  | succ k hk ih => exact step_gen 913 k p4 p4 ih (fun i j => (transitions i j).2.2.2.2)
 open OMA.S_oeis_a273769 in
 lemma on0 : onCount 913 0 = 1 := by
   unfold onCount

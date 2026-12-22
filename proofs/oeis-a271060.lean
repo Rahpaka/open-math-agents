@@ -197,94 +197,22 @@ lemma onO (t : ℕ) (h0 : 1 ≤ t) (hp : t % 2 = 1) : (onCount 261 t : ℤ) = (2
     (inBox_mono 0 _ (by omega) _ (by unfold inBox; decide))]
   simp
 
-lemma ov0 : (onCount 261 0 : ℤ) = 1 :=
-  (onE 0 (by norm_num) (by norm_num)).trans (by norm_num)
+lemma even_value (n : ℕ) (hp : n % 2 = 0) : (a n : ℚ) = 1 := by
+  rw [a, onE n (Nat.zero_le _) hp]
+  norm_num
 
-lemma ov1 : (onCount 261 1 : ℤ) = 8 :=
-  (onO 1 (by norm_num) (by norm_num)).trans (by norm_num)
-
-lemma ov2 : (onCount 261 2 : ℤ) = 1 :=
-  (onE 2 (by norm_num) (by norm_num)).trans (by norm_num)
-
-lemma ov3 : (onCount 261 3 : ℤ) = 48 :=
-  (onO 3 (by norm_num) (by norm_num)).trans (by norm_num)
-
-lemma ov4 : (onCount 261 4 : ℤ) = 1 :=
-  (onE 4 (by norm_num) (by norm_num)).trans (by norm_num)
-
-lemma ov5 : (onCount 261 5 : ℤ) = 120 :=
-  (onO 5 (by norm_num) (by norm_num)).trans (by norm_num)
-
-lemma ov6 : (onCount 261 6 : ℤ) = 1 :=
-  (onE 6 (by norm_num) (by norm_num)).trans (by norm_num)
-
-lemma ov7 : (onCount 261 7 : ℤ) = 224 :=
-  (onO 7 (by norm_num) (by norm_num)).trans (by norm_num)
-
-lemma ov8 : (onCount 261 8 : ℤ) = 1 :=
-  (onE 8 (by norm_num) (by norm_num)).trans (by norm_num)
-
-lemma aE (n : ℕ) (h0 : 0 ≤ n) (hp : n % 2 = 0) : (a n : ℚ) = (0 : ℚ) * (n : ℚ) ^ 3 + (0 : ℚ) * (n : ℚ) ^ 2 + (0 : ℚ) * (n : ℚ) + (1 : ℚ) := by
-  unfold a
-  rw [onE n h0 hp]
+lemma odd_value (n : ℕ) (hp : n % 2 = 1) : (a n : ℚ) = (2 * (n : ℚ) + 1) ^ 2 - 1 := by
+  rw [a, onO n (by omega) hp]
   push_cast
-  ring
+  rfl
 
-lemma aO (n : ℕ) (h0 : 1 ≤ n) (hp : n % 2 = 1) : (a n : ℚ) = (0 : ℚ) * (n : ℚ) ^ 3 + (4 : ℚ) * (n : ℚ) ^ 2 + (4 : ℚ) * (n : ℚ) + (0 : ℚ) := by
-  unfold a
-  rw [onO n h0 hp]
-  push_cast
-  ring
-
-lemma av0 : (a 0 : ℚ) = 1 := by
-  unfold a
-  rw [ov0]
-  norm_num
-
-lemma av1 : (a 1 : ℚ) = 8 := by
-  unfold a
-  rw [ov1]
-  norm_num
-
-lemma av2 : (a 2 : ℚ) = 1 := by
-  unfold a
-  rw [ov2]
-  norm_num
-
-lemma av3 : (a 3 : ℚ) = 48 := by
-  unfold a
-  rw [ov3]
-  norm_num
-
-lemma av4 : (a 4 : ℚ) = 1 := by
-  unfold a
-  rw [ov4]
-  norm_num
-
-lemma av5 : (a 5 : ℚ) = 120 := by
-  unfold a
-  rw [ov5]
-  norm_num
-
-lemma av6 : (a 6 : ℚ) = 1 := by
-  unfold a
-  rw [ov6]
-  norm_num
-
-lemma rec_gen (m : ℕ) : (-1 : ℚ) * (a (m + 7) : ℚ) + (3 : ℚ) * (a (m + 5) : ℚ) + (-3 : ℚ) * (a (m + 3) : ℚ) + (1 : ℚ) * (a (m + 1) : ℚ) = 0 := by
-  rcases Nat.mod_two_eq_zero_or_one m with h | h
-  · rw [aO (m + 7) (by omega) (by omega),
-      aO (m + 5) (by omega) (by omega),
-      aO (m + 3) (by omega) (by omega),
-      aO (m + 1) (by omega) (by omega)]
-    push_cast
-    ring
-  · rw [aE (m + 7) (by omega) (by omega),
-      aE (m + 5) (by omega) (by omega),
-      aE (m + 3) (by omega) (by omega),
-      aE (m + 1) (by omega) (by omega)]
-    push_cast
-    ring
+-- On either parity class this is the third difference of a quadratic.
+lemma recurrence (n : ℕ) (hn : 6 ≤ n) :
+    (a n : ℚ) = 3 * a (n - 2) - 3 * a (n - 4) + a (n - 6) := by
+  obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
+  rcases Nat.mod_two_eq_zero_or_one k with h | h <;>
+    simp (disch := omega) only [Nat.reduceSubDiff, even_value, odd_value] <;>
+    push_cast <;> ring
 
 lemma coeff_term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
     coeff n (mk f * (C c * X ^ k)) = if k ≤ n then c * f (n - k) else 0 := by
@@ -296,25 +224,7 @@ open A271060Aux
 
 set_option maxHeartbeats 1600000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a271060.main := by
-  refine ⟨?_, ?_⟩
-  · intro n hn
-    rcases Nat.lt_or_ge n 7 with hs | hs
-    · interval_cases n <;> norm_num [av0, av1, av2, av3, av4, av5, av6]
-    · obtain ⟨j, rfl⟩ : ∃ j, n = j + 6 := ⟨n - 6, by omega⟩
-      rw [show j + 6 - 2 = j + 4 from by omega, show j + 6 - 4 = j + 2 from by omega, show j + 6 - 6 = j from by omega]
-      rcases Nat.mod_two_eq_zero_or_one j with h | h
-      · rw [aE (j + 6) (by omega) (by omega),
-          aE (j + 4) (by omega) (by omega),
-          aE (j + 2) (by omega) (by omega),
-          aE (j) (by omega) (by omega)]
-        push_cast
-        ring
-      · rw [aO (j + 6) (by omega) (by omega),
-          aO (j + 4) (by omega) (by omega),
-          aO (j + 2) (by omega) (by omega),
-          aO (j) (by omega) (by omega)]
-        push_cast
-        ring
+  refine ⟨recurrence, ?_⟩
   · have hD : (((X - 1) ^ 3 * (X + 1) ^ 3 : PowerSeries ℚ)) = C (-1 : ℚ) * X ^ 0 + C (3 : ℚ) * X ^ 2 + C (-3 : ℚ) * X ^ 4 + C (1 : ℚ) * X ^ 6 := by
       simp only [map_one, map_ofNat, map_neg]
       ring
@@ -324,21 +234,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a271060.main := by
     rw [hD, hN]
     ext n
     simp only [mul_add, map_add, coeff_term, coeff_C_mul_X_pow]
-    rcases Nat.lt_or_ge n 7 with hs | hs
-    · interval_cases n <;> norm_num [av0, av1, av2, av3, av4, av5, av6]
-    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
-      rw [if_pos (show 0 ≤ m + 7 by omega),
-        if_pos (show 2 ≤ m + 7 by omega),
-        if_pos (show 4 ≤ m + 7 by omega),
-        if_pos (show 6 ≤ m + 7 by omega),
-        if_neg (show ¬ (m + 7 = 0) by omega),
-        if_neg (show ¬ (m + 7 = 1) by omega),
-        if_neg (show ¬ (m + 7 = 2) by omega),
-        if_neg (show ¬ (m + 7 = 3) by omega),
-        if_neg (show ¬ (m + 7 = 4) by omega)]
-      rw [show m + 7 - 2 = m + 5 from by omega,
-        show m + 7 - 4 = m + 3 from by omega,
-        show m + 7 - 6 = m + 1 from by omega]
-      rw [show m + 7 - 0 = m + 7 from by omega]
-      have hrec := rec_gen m
-      linarith
+    by_cases hn : n < 6
+    · interval_cases n <;>
+        simp (disch := decide) only [if_pos, if_neg, Nat.reduceSub, even_value, odd_value] <;> norm_num
+    · simp (disch := omega) only [if_pos, if_neg, Nat.sub_zero]
+      linarith only [recurrence n (by omega)]

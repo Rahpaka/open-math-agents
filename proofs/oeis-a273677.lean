@@ -156,19 +156,11 @@ lemma oc_lt3 : onCount 833 0 = 1 ∧ onCount 833 1 = 4 ∧ onCount 833 2 = 17 :=
   unfold onCount; simp only [cell_eq]; decide
 
 lemma a_small : a 0 = 1 ∧ a 1 = 5 ∧ a 2 = 22 ∧ a 3 = 55 ∧ a 4 = 111 ∧ a 5 = 196 := by
-  have h012 := oc_lt3
-  have h3 : (onCount 833 3 : ℤ) = 33 := by rw [oc_big 3 (by decide)]; norm_num
-  have h4 : (onCount 833 4 : ℤ) = 56 := by rw [oc_big 4 (by decide)]; norm_num
-  have h5 : (onCount 833 5 : ℤ) = 85 := by rw [oc_big 5 (by decide)]; norm_num
-  have ha0 : a 0 = (onCount 833 0 : ℤ) := by unfold a; simp
-  have ha_succ : ∀ n, a (n + 1) = a n + (onCount 833 (n + 1) : ℤ) := fun n => by
-    unfold a; rw [Finset.sum_range_succ]
-  have ha1 : a 1 = a 0 + (onCount 833 1 : ℤ) := ha_succ 0
-  have ha2 : a 2 = a 1 + (onCount 833 2 : ℤ) := ha_succ 1
-  have ha3 : a 3 = a 2 + (onCount 833 3 : ℤ) := ha_succ 2
-  have ha4 : a 4 = a 3 + (onCount 833 4 : ℤ) := ha_succ 3
-  have ha5 : a 5 = a 4 + (onCount 833 5 : ℤ) := ha_succ 4
-  omega
+  have step : ∀ n, a (n + 1) = a n + (onCount 833 (n + 1) : ℤ) :=
+    fun n => Finset.sum_range_succ _ _
+  have zero : a 0 = 1 := by simp [a, oc_lt3]
+  norm_num [step, zero, oc_lt3, oc_big 3 (by decide), oc_big 4 (by decide),
+    oc_big 5 (by decide)]
 
 lemma a_closed (n : ℕ) (hn : 2 ≤ n) :
     (a n : ℚ) = (2 * (n : ℚ) ^ 3 + 5 * (n : ℚ) ^ 2 + 3 * (n : ℚ) + 2) / 2 := by
@@ -185,35 +177,20 @@ end CA273677
 
 open OMA.S_oeis_a273677 CA273677 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a273677.main := by
-  refine ⟨a_closed, fun n hn => ?_, ?_⟩
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-    rw [show m + 6 - 1 = m + 5 by rfl, show m + 6 - 2 = m + 4 by rfl,
-      show m + 6 - 3 = m + 3 by rfl, show m + 6 - 4 = m + 2 by rfl,
-      a_closed (m + 6) (by omega), a_closed (m + 5) (by omega),
-      a_closed (m + 4) (by omega), a_closed (m + 3) (by omega),
-      a_closed (m + 2) (by omega)]
-    push_cast; ring
-  · have hD : ((1 - X : PowerSeries ℚ) ^ 4) =
-        C 1 * X ^ 0 + C (-4) * X ^ 1 + C 6 * X ^ 2 + C (-4) * X ^ 3 + C 1 * X ^ 4 := by
-      simp only [map_one, map_ofNat, map_neg]; ring
-    have hN : (1 + X + 8 * X ^ 2 - 7 * X ^ 3 + 4 * X ^ 4 - X ^ 5 : PowerSeries ℚ) =
-        C 1 * X ^ 0 + C 1 * X ^ 1 + C 8 * X ^ 2 + C (-7) * X ^ 3 + C 4 * X ^ 4 + C (-1) * X ^ 5 := by
-      simp only [map_one, map_ofNat, map_neg]; ring
-    rw [hD, hN]; ext n
-    have hshift : ∀ (c : ℚ) (k : ℕ), coeff n (mk (fun n => (a n : ℚ)) * (C c * X ^ k)) =
-        if k ≤ n then c * (a (n - k) : ℚ) else 0 := fun c k => by
-      rw [← mul_assoc, mul_comm (mk _), mul_assoc, coeff_C_mul, coeff_mul_X_pow']; split_ifs <;> simp [coeff_mk]
-    simp only [mul_add, map_add, hshift, coeff_C_mul_X_pow]
-    have hsmall := a_small
-    rcases Nat.lt_or_ge n 6 with h | h
-    · interval_cases n <;> norm_num [hsmall]
-    · simp only [show 0 ≤ n by omega, show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega,
-        show 4 ≤ n by omega, show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 2 by omega,
-        show n ≠ 3 by omega, show n ≠ 4 by omega, show n ≠ 5 by omega, ↓reduceIte, Nat.sub_zero]
-      obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-      rw [show m + 6 - 1 = m + 5 by rfl, show m + 6 - 2 = m + 4 by rfl,
-        show m + 6 - 3 = m + 3 by rfl, show m + 6 - 4 = m + 2 by rfl,
-        a_closed (m + 6) (by omega), a_closed (m + 5) (by omega),
-        a_closed (m + 4) (by omega), a_closed (m + 3) (by omega),
-        a_closed (m + 2) (by omega)]
-      push_cast; ring
+  have recA (n : ℕ) (hn : 6 ≤ n) :
+      (a n : ℚ) = 4 * a (n - 1) - 6 * a (n - 2) + 4 * a (n - 3) - a (n - 4) := by
+    obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
+    simp (disch := omega) only [Nat.reduceSubDiff, a_closed]
+    push_cast
+    ring
+  refine ⟨a_closed, recA, ?_⟩
+  -- The numerator gives exactly the six initial coefficient corrections.
+  rw [show ((1 - X) ^ 4 : ℚ⟦X⟧) = 1 - 4 * X ^ 1 + 6 * X ^ 2 - 4 * X ^ 3 + X ^ 4 by ring]
+  ext n
+  simp only [mul_sub, mul_add, mul_one, ← map_ofNat (C (R := ℚ)), map_add, map_sub,
+    coeff_C_mul, mul_left_comm _ (C _), coeff_mul_X_pow', coeff_X_pow,
+    coeff_X, coeff_C, coeff_one, coeff_mk]
+  by_cases h : n < 6
+  · interval_cases n <;> norm_num [a_small]
+  · simp (disch := omega) only [if_pos, if_neg]
+    linarith only [recA n (by omega)]
