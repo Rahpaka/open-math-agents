@@ -194,24 +194,6 @@ lemma on_2 : ((onCount 705 2 : ℕ) : ℚ) = 21 := by
     rw [count_true 705 2 (by norm_num) _ (by decide) (by unfold inBox; decide) s2]; norm_num
   exact_mod_cast h2
 
-lemma on_3 : ((onCount 705 3 : ℕ) : ℚ) = 41 := by
-  rw [on_big 3 (by norm_num)]; norm_num
-
-lemma on_4 : ((onCount 705 4 : ℕ) : ℚ) = 72 := by
-  rw [on_big 4 (by norm_num)]; norm_num
-
-lemma on_5 : ((onCount 705 5 : ℕ) : ℚ) = 113 := by
-  rw [on_big 5 (by norm_num)]; norm_num
-
-lemma on_6 : ((onCount 705 6 : ℕ) : ℚ) = 160 := by
-  rw [on_big 6 (by norm_num)]; norm_num
-
-lemma on_7 : ((onCount 705 7 : ℕ) : ℚ) = 217 := by
-  rw [on_big 7 (by norm_num)]; norm_num
-
-lemma on_8 : ((onCount 705 8 : ℕ) : ℚ) = 280 := by
-  rw [on_big 8 (by norm_num)]; norm_num
-
 lemma a_succ (n : ℕ) : (a (n + 1) : ℚ) = (a n : ℚ) + ((onCount 705 (n + 1) : ℕ) : ℚ) := by
   unfold a
   rw [Finset.sum_range_succ]
@@ -228,21 +210,6 @@ lemma a_1 : (a 1 : ℚ) = 5 := by
 
 lemma a_2 : (a 2 : ℚ) = 26 := by
   rw [show (2 : ℕ) = 1 + 1 from rfl, a_succ, a_1, on_2]; norm_num
-
-lemma a_3 : (a 3 : ℚ) = 67 := by
-  rw [show (3 : ℕ) = 2 + 1 from rfl, a_succ, a_2, on_3]; norm_num
-
-lemma a_4 : (a 4 : ℚ) = 139 := by
-  rw [show (4 : ℕ) = 3 + 1 from rfl, a_succ, a_3, on_4]; norm_num
-
-lemma a_5 : (a 5 : ℚ) = 252 := by
-  rw [show (5 : ℕ) = 4 + 1 from rfl, a_succ, a_4, on_5]; norm_num
-
-lemma a_6 : (a 6 : ℚ) = 412 := by
-  rw [show (6 : ℕ) = 5 + 1 from rfl, a_succ, a_5, on_6]; norm_num
-
-lemma a_7 : (a 7 : ℚ) = 629 := by
-  rw [show (7 : ℕ) = 6 + 1 from rfl, a_succ, a_6, on_7]; norm_num
 
 lemma a_cl (n : ℕ) (hn : 2 ≤ n) : (a n : ℚ) = (111 - 3 * (-1 : ℚ) ^ n - 58 * (n : ℚ) + 48 * (n : ℚ) ^ 2 + 16 * (n : ℚ) ^ 3) / 12 := by
   have hge : 2 ≤ n := hn
@@ -263,23 +230,20 @@ open A273419Aux
 
 set_option maxHeartbeats 1600000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a273419.main := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro n hn
-    refine (a_cl n (by omega)).trans ?_
-    ring
-  · intro n hn hp
-    refine (a_cl n (by omega)).trans ?_
-    try rw [Even.neg_one_pow hp]
-    ring
-  · intro n hn hp
-    refine (a_cl n (by omega)).trans ?_
-    try rw [Odd.neg_one_pow hp]
-    ring
-  · intro n hn
+  -- The same fifth-order recurrence handles the tail of the series.
+  have recA (n : ℕ) (hn : 7 ≤ n) : (a n : ℚ) =
+      3 * a (n - 1) - 2 * a (n - 2) - 2 * a (n - 3) + 3 * a (n - 4) - a (n - 5) := by
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 7 := ⟨n - 7, by omega⟩
-    simp only [show m + 7 - 1 = m + 6 by omega, show m + 7 - 2 = m + 5 by omega, show m + 7 - 3 = m + 4 by omega, show m + 7 - 4 = m + 3 by omega, show m + 7 - 5 = m + 2 by omega]
-    rw [a_cl (m + 7) (by omega), a_cl (m + 6) (by omega), a_cl (m + 5) (by omega), a_cl (m + 4) (by omega), a_cl (m + 3) (by omega), a_cl (m + 2) (by omega)]
+    simp (disch := omega) only [Nat.add_sub_assoc, a_cl]
+    norm_num
     push_cast
+    ring
+  refine ⟨a_cl, ?_, ?_, recA, ?_⟩
+  · intro n hn hp
+    rw [a_cl n hn, hp.neg_one_pow]
+    ring
+  · intro n hn hp
+    rw [a_cl n hn, hp.neg_one_pow]
     ring
   · have hD : ((1 - X) ^ 4 * (1 + X) : PowerSeries ℚ) =
         C 1 * X ^ 0 + C (-3) * X ^ 1 + C 2 * X ^ 2 + C 2 * X ^ 3 + C (-3) * X ^ 4 + C 1 * X ^ 5 := by
@@ -290,19 +254,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273419.main := by
     rw [hD, hN]
     ext n
     simp only [mul_add, map_add, coeff_term, coeff_C_mul_X_pow]
-    rcases n with _ | _ | _ | _ | _ | _ | _ | n
-    · simp [a_0] <;> norm_num
-    · simp [a_0, a_1] <;> norm_num
-    · simp [a_0, a_1, a_2] <;> norm_num
-    · simp [a_0, a_1, a_2, a_3] <;> norm_num
-    · simp [a_0, a_1, a_2, a_3, a_4] <;> norm_num
-    · simp [a_0, a_1, a_2, a_3, a_4, a_5] <;> norm_num
-    · simp [a_1, a_2, a_3, a_4, a_5, a_6] <;> norm_num
-    · have f0 := a_cl (n + 7) (by omega)
-      have f1 := a_cl (n + 6) (by omega)
-      have f2 := a_cl (n + 5) (by omega)
-      have f3 := a_cl (n + 4) (by omega)
-      have f4 := a_cl (n + 3) (by omega)
-      have f5 := a_cl (n + 2) (by omega)
-      simp [f0, f1, f2, f3, f4, f5]
-      ring
+    by_cases h : n < 7
+    · interval_cases n <;> simp (disch := decide) [a_0, a_1, a_cl] <;> norm_num
+    · simp (disch := omega) only [if_pos, if_neg, Nat.sub_zero]
+      linarith only [recA n (by omega)]

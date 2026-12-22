@@ -144,43 +144,6 @@ lemma cfn1 (n : ℕ) (h1 : 2 ≤ n) (h2 : n % 2 = 1) : (2 : ℚ) ^ 3 * (((2 : �
   rw [pow_add]
   linear_combination (2 : ℚ) ^ 3 * h
 
-lemma gfrec0 (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = ((5 : ℚ)) * (a (n - 2) : ℚ) + ((-4 : ℚ)) * (a (n - 4) : ℚ) := by
-  rcases Nat.lt_or_ge n 6 with hlt | hge
-  · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6] at *
-  · rcases Nat.mod_two_eq_zero_or_one n with hpar | hpar
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 6 + 2 * q := ⟨(n - 6) / 2, by omega⟩
-      have c0 := cfn0 (6 + 2 * q) (by omega) (by omega)
-      rw [show 6 + 2 * q - 2 = 4 + 2 * q by omega]
-      have c2 := cfn0 (4 + 2 * q) (by omega) (by omega)
-      rw [show 6 + 2 * q - 4 = 2 + 2 * q by omega]
-      have c4 := cfn0 (2 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c2 c4 ⊢
-      push_cast at c0 c2 c4 ⊢
-      linear_combination (1 / ((2 : ℚ) ^ 2 * ((2 : ℚ) - 1))) * c0 + (-((5 : ℚ)) / ((2 : ℚ) ^ 2 * ((2 : ℚ) - 1))) * c2 + (-((-4 : ℚ)) / ((2 : ℚ) ^ 2 * ((2 : ℚ) - 1))) * c4
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 7 + 2 * q := ⟨(n - 7) / 2, by omega⟩
-      have c0 := cfn1 (7 + 2 * q) (by omega) (by omega)
-      rw [show 7 + 2 * q - 2 = 5 + 2 * q by omega]
-      have c2 := cfn1 (5 + 2 * q) (by omega) (by omega)
-      rw [show 7 + 2 * q - 4 = 3 + 2 * q by omega]
-      have c4 := cfn1 (3 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c2 c4 ⊢
-      push_cast at c0 c2 c4 ⊢
-      linear_combination (1 / ((2 : ℚ) ^ 3 * ((2 : ℚ) - 1))) * c0 + (-((5 : ℚ)) / ((2 : ℚ) ^ 3 * ((2 : ℚ) - 1))) * c2 + (-((-4 : ℚ)) / ((2 : ℚ) ^ 3 * ((2 : ℚ) - 1))) * c4
-
-open PowerSeries in
-/-- G.f.: (1+2*x-x^2+x^3) / ((1-x)*(1+x)*(1-2*x)*(1+2*x)) -/
-theorem gf0 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1+2*X-X ^ 2+X ^ 3)) * (((1-X)*(1+X)*(1-2*X)*(1+2*X)))⁻¹ := by
-  rw [eq_mul_inv_iff_mul_eq (by simp), show (((1-X)*(1+X)*(1-2*X)*(1+2*X)) : ℚ⟦X⟧) = 1 - 5 * X ^ 2 + 4 * X ^ 4 by ring]
-  ext n
-  simp only [mul_sub, mul_add, mul_one, ← map_ofNat (C (R := ℚ)), map_add, map_sub, coeff_C_mul,
-    mul_left_comm _ (C _), coeff_mul_X_pow', coeff_X_pow, coeff_X, coeff_C, coeff_one, coeff_mk]
-  rcases Nat.lt_or_ge n 4 with hn | hn
-  · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6]
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-    have hr := gfrec0 _ hn
-    simp at hr ⊢
-    linear_combination hr
-
 /-- a(n) = (-2-(-2)^n+2*(-1)^n+5*2^n)/4 -/
 theorem closed1 (n : ℕ)  : (a n : ℚ) = (((((-(2 : ℚ)) - ((-(2 : ℚ)) ^ n)) + ((2 : ℚ) * ((-(1 : ℚ)) ^ n))) + ((5 : ℚ) * ((2 : ℚ) ^ n))) / (4 : ℚ)) := by
   rcases Nat.lt_or_ge n 2 with hlt | hge
@@ -196,6 +159,27 @@ theorem closed1 (n : ℕ)  : (a n : ℚ) = (((((-(2 : ℚ)) - ((-(2 : ℚ)) ^ n)
       simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul, neg_pow (2 : ℚ)] at c0 ⊢
       push_cast at c0 ⊢
       linear_combination (1 / ((2 : ℚ) ^ 3 * ((2 : ℚ) - 1))) * c0
+
+-- Each exponential in the formula has two-step multiplier 1 or the squared base.
+lemma gfrec0 (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = ((5 : ℚ)) * (a (n - 2) : ℚ) + ((-4 : ℚ)) * (a (n - 4) : ℚ) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
+  rw [show m + 4 - 2 = m + 2 by omega, Nat.add_sub_cancel]
+  simp only [closed1, pow_add]
+  ring
+
+open PowerSeries in
+/-- G.f.: (1+2*x-x^2+x^3) / ((1-x)*(1+x)*(1-2*x)*(1+2*x)) -/
+theorem gf0 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1+2*X-X ^ 2+X ^ 3)) * (((1-X)*(1+X)*(1-2*X)*(1+2*X)))⁻¹ := by
+  rw [eq_mul_inv_iff_mul_eq (by simp), show (((1-X)*(1+X)*(1-2*X)*(1+2*X)) : ℚ⟦X⟧) = 1 - 5 * X ^ 2 + 4 * X ^ 4 by ring]
+  ext n
+  simp only [mul_sub, mul_add, mul_one, ← map_ofNat (C (R := ℚ)), map_add, map_sub, coeff_C_mul,
+    mul_left_comm _ (C _), coeff_mul_X_pow', coeff_X_pow, coeff_X, coeff_C, coeff_one, coeff_mk]
+  rcases Nat.lt_or_ge n 4 with hn | hn
+  · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6]
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
+    have hr := gfrec0 _ hn
+    simp at hr ⊢
+    linear_combination hr
 
 /-! ## The statement's definitions and the bridge -/
 

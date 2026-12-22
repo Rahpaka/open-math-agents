@@ -43,18 +43,10 @@ private theorem ticks (k : ℕ) :
     exact ⟨by simpa using off, by simpa using on'⟩
 
 private theorem geometric (n : ℕ) : (∑ k ∈ Finset.range (n+1), 2^(n-k)) + 1 = 2^(n+1) := by
-  induction n with
-  | zero => decide
-  | succ n ih =>
-    rw [Finset.sum_range_succ]
-    have h : (∑ k ∈ Finset.range (n+1), 2^(n+1-k)) = 2 * ∑ k ∈ Finset.range (n+1), 2^(n-k) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro k hk
-      have := Finset.mem_range.mp hk
-      rw [show n+1-k = (n-k)+1 by omega, pow_succ, Nat.mul_comm]
-    rw [h, Nat.sub_self, pow_zero, pow_succ _ (n+1)]
-    omega
+  -- Reverse the digit order and sum the resulting powers of two.
+  have h := geom_sum_mul_add (1 : ℕ) (n + 1)
+  rw [← Finset.sum_range_reflect (fun i => (1 + 1 : ℕ) ^ i) (n + 1)] at h
+  simpa only [Nat.add_sub_cancel, mul_one, show (1 : ℕ) + 1 = 2 by decide] using h
 
 private theorem even_value (n : ℕ) (hn : 1 < n) (he : Even n) : a n = 0 := by
   obtain ⟨k, h⟩ := he
@@ -79,15 +71,10 @@ private theorem rec' (n : ℕ) (hn : 5 < n) :
   obtain ⟨k, rfl⟩ : ∃ k, n = k+4 := ⟨n-4, by omega⟩
   rw [show k+4-2 = k+2 by omega, show k+4-4 = k by omega]
   rcases Nat.even_or_odd k with ⟨d, hd⟩ | ⟨d, hd⟩
-  · rw [even_value k (by omega) ⟨d, hd⟩,
-      even_value (k+2) (by omega) ⟨d+1, by omega⟩,
-      even_value (k+4) (by omega) ⟨d+2, by omega⟩]
-    norm_num
-  · have h0 : (a k : ℤ) + 1 = 2^(k+1) := by exact_mod_cast odd_value k (by omega) ⟨d, hd⟩
-    have h2 : (a (k+2) : ℤ) + 1 = 2^(k+2+1) := by exact_mod_cast odd_value (k+2) (by omega) ⟨d+1, by omega⟩
-    have h4 : (a (k+4) : ℤ) + 1 = 2^(k+4+1) := by exact_mod_cast odd_value (k+4) (by omega) ⟨d+2, by omega⟩
-    norm_num [pow_succ] at h0 h2 h4
-    linarith
+  · simp (disch := first | omega | apply Nat.even_iff.mpr; omega) [even_value]
+  · qify
+    simp (disch := first | omega | apply Nat.odd_iff.mpr; omega) only [odd_formula, pow_add]
+    ring
 
 end RuleFive
 

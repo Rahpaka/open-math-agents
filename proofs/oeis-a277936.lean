@@ -61,28 +61,6 @@ private theorem odd_value (n : ℕ) (ho : Odd n) :
   norm_num at hs
   exact hs
 
-private theorem recurrence_rat (n : ℕ) (hn : 4 < n) :
-    (a n : ℚ) = 5 * a (n - 2) - 4 * a (n - 4) := by
-  rcases Nat.even_or_odd n with he | ho
-  · have h₂ : Even (n - 2) := by
-      obtain ⟨k, hk⟩ := he
-      exact ⟨k - 1, by omega⟩
-    have h₄ : Even (n - 4) := by
-      obtain ⟨k, hk⟩ := he
-      exact ⟨k - 2, by omega⟩
-    rw [even_value _ (by omega) he, even_value _ (by omega) h₂, even_value _ (by omega) h₄]
-    norm_num
-  · have h₂ : Odd (n - 2) := by
-      obtain ⟨k, hk⟩ := ho
-      exact ⟨k - 1, by omega⟩
-    have h₄ : Odd (n - 4) := by
-      obtain ⟨k, hk⟩ := ho
-      exact ⟨k - 2, by omega⟩
-    rw [odd_value _ ho, odd_value _ h₂, odd_value _ h₄]
-    rw [show n + 1 = (n - 4 + 1) + 4 by omega,
-      show n - 2 + 1 = (n - 4 + 1) + 2 by omega, pow_add, pow_add]
-    ring
-
 private theorem signed_value (n : ℕ) (hn : 0 < n) :
     (a n : ℚ) = -1 / 2 - (-2) ^ n + (-1) ^ n / 2 + 2 ^ n := by
   rw [show (-2 : ℚ) = (-1) * 2 by norm_num, mul_pow]
@@ -91,6 +69,14 @@ private theorem signed_value (n : ℕ) (hn : 0 < n) :
     ring
   · rw [odd_value n ho, ho.neg_one_pow, pow_succ (2 : ℚ) n]
     ring
+
+private theorem recurrence_rat (n : ℕ) (hn : 4 < n) :
+    (a n : ℚ) = 5 * a (n - 2) - 4 * a (n - 4) := by
+  -- All three indices are positive, so the signed formula handles either parity.
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
+  rw [show m + 4 - 2 = m + 2 by omega, Nat.add_sub_cancel]
+  simp (disch := omega) only [signed_value, pow_add]
+  ring
 
 end A277936Proof
 
@@ -102,12 +88,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a277936.main := by
   simp only [mul_sub, mul_add, mul_one, ← map_ofNat (C (R := ℚ)), map_add, map_sub, coeff_C_mul,
     mul_left_comm _ (C _), coeff_mul_X_pow', coeff_X_pow, coeff_X, coeff_C, coeff_one, A, coeff_mk]
   rcases Nat.lt_or_ge n 5 with hn | hn
-  · have a₀ : a 0 = 1 := by decide
-    have a₁ : a 1 = 3 := by decide
-    have a₂ := even_value 2 (by decide) (by decide)
-    have a₃ := odd_value 3 (by decide)
-    have a₄ := even_value 4 (by decide) (by decide)
-    interval_cases n <;> norm_num [a₀, a₁, a₂, a₃, a₄]
+  · interval_cases n <;>
+      simp (disch := decide) [show a 0 = 1 by decide, signed_value] <;> norm_num
   · obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
     have h := recurrence_rat (m + 5) (by omega)
     simp (disch := omega) only [Nat.reduceSubDiff, if_pos, if_neg] at h ⊢

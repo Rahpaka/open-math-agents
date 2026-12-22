@@ -92,12 +92,8 @@ private theorem fourth {n j : ℕ} (hn : 0 < n) (hd : d j = n)
 theorem a_big (n : ℕ) (hn : 2 ≤ n) : a n = n * (n + 3) := by
   apply fourth (by omega) (d_top n hn)
   rw [Nat.count_eq_card_filter_range, filt n hn]
-  rw [Finset.card_insert_of_notMem (by
-      simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      constructor <;> intro h <;> nlinarith),
-    Finset.card_insert_of_notMem (by
-      simp only [Finset.mem_singleton]
-      intro h; nlinarith), Finset.card_singleton]
+  rw [Finset.card_insert_of_notMem (by simp only [Finset.mem_insert, Finset.mem_singleton]; omega),
+      Finset.card_insert_of_notMem (by simp only [Finset.mem_singleton]; omega), Finset.card_singleton]
 
 theorem a_one : a 1 = 5 := fourth (by decide) (by decide) (by decide)
 
@@ -118,21 +114,12 @@ theorem key : mk (fun n => (a n : ℚ)) * ((X - 1) ^ 3) =
     simp only [map_ofNat]
     ring
   rw [e1, e2]
-  have v2 := a_big 2 (by norm_num)
-  have v3 := a_big 3 (by norm_num)
-  have v4 := a_big 4 (by norm_num)
   ext n
-  simp only [F, map_add, map_sub, coeff_C_mul, coeff_mk,
-    coeff_X_pow_mul', coeff_X_pow]
+  simp only [F, map_add, map_sub, coeff_C_mul, coeff_mk, coeff_X_pow_mul', coeff_X_pow]
   by_cases hn : n ≤ 4
-  · interval_cases n <;> simp [a0, a_one, v2, v3, v4] <;> norm_num
-  · obtain ⟨j, rfl⟩ : ∃ j, n = j + 5 := ⟨n - 5, by omega⟩
-    have h5 := a_big (j + 5) (by omega)
-    have h4 := a_big (j + 4) (by omega)
-    have h3 := a_big (j + 3) (by omega)
-    have h2 := a_big (j + 2) (by omega)
-    simp [show j + 5 - 3 = j + 2 by omega, show j + 5 - 2 = j + 3 by omega,
-      show j + 5 - 1 = j + 4 by omega, h5, h4, h3, h2]
+  · interval_cases n <;> simp (disch := decide) [a0, a_one, a_big] <;> norm_num
+  · simp (disch := omega) only [if_pos, if_neg, a_big]
+    simp (disch := omega) only [Nat.cast_sub, Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat, Nat.cast_one]
     ring
 
 end OMAA164004Helpers
@@ -142,11 +129,7 @@ open OMA.S_oeis_a164004 OMAA164004Helpers
 theorem OMA.solution : type_of% @OMA.S_oeis_a164004.main := by
   refine ⟨fun n hn => ?_, fun n hn => ?_, ?_⟩
   · rw [a_big n hn]; ring
-  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 5 := ⟨n - 5, by omega⟩
-    rw [show m + 5 - 1 = m + 4 by omega, show m + 5 - 2 = m + 3 by omega, show m + 5 - 3 = m + 2 by omega,
-      a_big (m + 5) (by omega), a_big (m + 4) (by omega), a_big (m + 3) (by omega),
-      a_big (m + 2) (by omega)]
-    push_cast
+  · simp (disch := omega) only [a_big]
+    simp (disch := omega) only [Nat.cast_sub, Nat.cast_mul, Nat.cast_add, Nat.cast_ofNat, Nat.cast_one]
     ring
   · rw [G, PowerSeries.eq_mul_inv_iff_mul_eq (by simp), key]
-

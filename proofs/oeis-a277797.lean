@@ -144,28 +144,29 @@ lemma cfn1 (n : ℕ) (h1 : 2 ≤ n) (h2 : n % 2 = 1) : ((10 : ℚ) - 1) * (a n :
   obtain ⟨m, rfl⟩ : ∃ m, n = 3 + 2 * m := ⟨(n - 3) / 2, by omega⟩
   exact cf1 m
 
-lemma gfrec0 (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = ((101 : ℚ)) * (a (n - 2) : ℚ) + ((-100 : ℚ)) * (a (n - 4) : ℚ) := by
-  rcases Nat.lt_or_ge n 6 with hlt | hge
-  · interval_cases n <;> norm_num [v0, v1, v2, v3, v4, v5, v6] at *
+/-- a(n) = (-91+109*(-1)^n+10^(1+n)-(-1)^n*10^(1+n))/18 -/
+theorem closed2 (n : ℕ)  : (a n : ℚ) = (((((-(91 : ℚ)) + ((109 : ℚ) * ((-(1 : ℚ)) ^ n))) + ((10 : ℚ) ^ (1 + n))) - (((-(1 : ℚ)) ^ n) * ((10 : ℚ) ^ (1 + n)))) / (18 : ℚ)) := by
+  rcases Nat.lt_or_ge n 2 with hlt | hge
+  · interval_cases n <;> norm_num [v0, v1, v2] at *
   · rcases Nat.mod_two_eq_zero_or_one n with hpar | hpar
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 6 + 2 * q := ⟨(n - 6) / 2, by omega⟩
-      have c0 := cfn0 (6 + 2 * q) (by omega) (by omega)
-      rw [show 6 + 2 * q - 2 = 4 + 2 * q by omega]
-      have c2 := cfn0 (4 + 2 * q) (by omega) (by omega)
-      rw [show 6 + 2 * q - 4 = 2 + 2 * q by omega]
-      have c4 := cfn0 (2 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c2 c4 ⊢
-      push_cast at c0 c2 c4 ⊢
-      linear_combination (1 / ((10 : ℚ) - 1)) * c0 + (-((101 : ℚ)) / ((10 : ℚ) - 1)) * c2 + (-((-100 : ℚ)) / ((10 : ℚ) - 1)) * c4
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 7 + 2 * q := ⟨(n - 7) / 2, by omega⟩
-      have c0 := cfn1 (7 + 2 * q) (by omega) (by omega)
-      rw [show 7 + 2 * q - 2 = 5 + 2 * q by omega]
-      have c2 := cfn1 (5 + 2 * q) (by omega) (by omega)
-      rw [show 7 + 2 * q - 4 = 3 + 2 * q by omega]
-      have c4 := cfn1 (3 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c2 c4 ⊢
-      push_cast at c0 c2 c4 ⊢
-      linear_combination (1 / ((10 : ℚ) - 1)) * c0 + (-((101 : ℚ)) / ((10 : ℚ) - 1)) * c2 + (-((-100 : ℚ)) / ((10 : ℚ) - 1)) * c4
+    · obtain ⟨q, rfl⟩ : ∃ q, n = 2 + 2 * q := ⟨(n - 2) / 2, by omega⟩
+      have c0 := cfn0 (2 + 2 * q) (by omega) (by omega)
+      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 ⊢
+      push_cast at c0 ⊢
+      linear_combination (1 / ((10 : ℚ) - 1)) * c0
+    · obtain ⟨q, rfl⟩ : ∃ q, n = 3 + 2 * q := ⟨(n - 3) / 2, by omega⟩
+      have c0 := cfn1 (3 + 2 * q) (by omega) (by omega)
+      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 ⊢
+      push_cast at c0 ⊢
+      linear_combination (1 / ((10 : ℚ) - 1)) * c0
+
+open PowerSeries in
+-- Each exponential in the formula has two-step multiplier 1 or the squared base.
+lemma gfrec0 (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = ((101 : ℚ)) * (a (n - 2) : ℚ) + ((-100 : ℚ)) * (a (n - 4) : ℚ) := by
+  obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
+  rw [show m + 4 - 2 = m + 2 by omega, Nat.add_sub_cancel]
+  simp only [closed2, pow_add]
+  ring
 
 open PowerSeries in
 /-- G.f.: (1 - 100*x^2 + 1100*x^3)/((1 - x)*(1 + x)*(1 - 10*x)*(1 + 10*x)) -/
@@ -186,23 +187,6 @@ theorem recurrence1 (n : ℕ) (hn : 4 ≤ n) : (a n : ℤ) = (((101 : ℤ) * (a 
   qify
   linarith [gfrec0 n hn]
 
-/-- a(n) = (-91+109*(-1)^n+10^(1+n)-(-1)^n*10^(1+n))/18 -/
-theorem closed2 (n : ℕ)  : (a n : ℚ) = (((((-(91 : ℚ)) + ((109 : ℚ) * ((-(1 : ℚ)) ^ n))) + ((10 : ℚ) ^ (1 + n))) - (((-(1 : ℚ)) ^ n) * ((10 : ℚ) ^ (1 + n)))) / (18 : ℚ)) := by
-  rcases Nat.lt_or_ge n 2 with hlt | hge
-  · interval_cases n <;> norm_num [v0, v1, v2] at *
-  · rcases Nat.mod_two_eq_zero_or_one n with hpar | hpar
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 2 + 2 * q := ⟨(n - 2) / 2, by omega⟩
-      have c0 := cfn0 (2 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 ⊢
-      push_cast at c0 ⊢
-      linear_combination (1 / ((10 : ℚ) - 1)) * c0
-    · obtain ⟨q, rfl⟩ : ∃ q, n = 3 + 2 * q := ⟨(n - 3) / 2, by omega⟩
-      have c0 := cfn1 (3 + 2 * q) (by omega) (by omega)
-      simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 ⊢
-      push_cast at c0 ⊢
-      linear_combination (1 / ((10 : ℚ) - 1)) * c0
-
-open PowerSeries in
 /-! ## The statement's definitions and the bridge -/
 
 open PowerSeries
