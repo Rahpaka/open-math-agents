@@ -131,17 +131,12 @@ lemma gf : PowerSeries.mk (fun n => (a n : ℤ)) * ((1 - X) ^ 3 * (1 + X) ^ 2 : 
     have d3 := closed (j + 3)
     have d4 := closed (j + 4)
     have d5 := closed (j + 5)
-    simp only [show 1 ≤ j + 5 by omega, show 2 ≤ j + 5 by omega, show 3 ≤ j + 5 by omega,
-      show 4 ≤ j + 5 by omega, show 5 ≤ j + 5 by omega, if_true,
-      show j + 5 ≠ 0 by omega, if_false,
-      show j + 5 - 1 = j + 4 by omega, show j + 5 - 2 = j + 3 by omega,
-      show j + 5 - 3 = j + 2 by omega, show j + 5 - 4 = j + 1 by omega,
-      show j + 5 - 5 = j by omega]
+    -- Use the denominator coefficients on the six shifted closed forms.
+    simp (disch := omega) only [if_pos, if_neg, Nat.add_sub_assoc]
+    norm_num
+    apply mul_left_cancel₀ (show (8 : ℤ) ≠ 0 by decide)
     push_cast at d0 d1 d2 d3 d4 d5
-    have : 8 * ((a (j + 5) : ℤ) - a (j + 4) - a (j + 3) * 2 + a (j + 2) * 2
-        + a (j + 1) - a j) = 0 := by
-      linear_combination d5 - d4 - 2 * d3 + 2 * d2 + d1 - d0
-    omega
+    linear_combination d5 - d4 - 2 * d3 + 2 * d2 + d1 - d0
 
 theorem sol : type_of% @OMA.S_oeis_a211438.main := by
   refine ⟨fun n => ?_, gf⟩

@@ -28,7 +28,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273481.main := by
     induction t with
     | zero => rfl
     | succ t ih => funext p; simp only [state, stateOf, ih]; rfl
-  have cz : ∀ k, a (k + 2) = 8 * (3 + k) := fun k => by
+  have cz (n : ℕ) (hn : 1 < n) : a n = 8 * (1 + (n : ℤ)) := by
+    obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
     simp only [a, E, show k + 2 + 1 = k + 1 + 2 by ring, (T _).1]; simp; push_cast; ring
   have K : ∀ t, 2 ≤ t → ((∑ x ∈ range (2 * t + 1), ∑ y ∈ range (2 * t + 1),
       if stateOf 643 t ((x : ℤ) - t, (y : ℤ) - t) then 1 else 0 : ℕ) : ℤ) = (2 * t + 1) ^ 2 - 8 := fun t ht => by
@@ -39,24 +40,29 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a273481.main := by
           (if x = s + 2 then 1 else 0) * (if y = s + 2 then 1 else 0) : ℤ) :=
         sum_congr rfl fun x _ => sum_congr rfl fun y _ => by simp only [decide_eq_true_eq]; split_ifs <;> omega
       _ = _ := by
-        simp [sum_add_distrib, sum_sub_distrib, ← mul_sum, ← sum_mul, sum_ite_eq', show s + 1 < 2 * (s + 2) + 1 by omega,
-          show s + 2 < 2 * (s + 2) + 1 by omega, show s + 3 < 2 * (s + 2) + 1 by omega]
+        simp [sum_add_distrib, sum_sub_distrib, ← mul_sum, ← sum_mul, sum_ite_eq']
+        simp (disch := omega) only [if_pos]
         ring
   have c0 : a 0 = 3 := by decide
   have c1 : a 1 = 21 := by decide
-  obtain ⟨v2, v3⟩ : a 2 = 24 ∧ a 3 = 32 := ⟨cz 0, cz 1⟩
-  refine ⟨fun n h => ?_, fun n h => ?_, fun n h => ?_, ?_⟩
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
-    rw [cz]; push_cast; ring
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
-    rw [cz, aOf, K _ (by omega), K _ (by omega)]; push_cast; ring
-  · obtain ⟨k, rfl⟩ : ∃ k, n = k + 4 := ⟨n - 4, by omega⟩
-    rw [show k + 4 - 1 = k + 1 + 2 by omega, show k + 4 - 2 = k + 2 by omega, show k + 4 = k + 2 + 2 by omega, cz, cz, cz]; push_cast; ring
-  rw [A, PowerSeries.eq_mul_inv_iff_mul_eq (by simp)]
-  have e : ∀ (c:ℕ) [c.AtLeastTwo] k (p : ℚ⟦X⟧), coeff k (OfNat.ofNat c * p) = OfNat.ofNat c * coeff k p :=
-    fun c _ k p => by rw [← map_ofNat C, coeff_C_mul]
-  have f : ∀ k, coeff k (3 : ℚ⟦X⟧) = if k = 0 then 3 else 0 := fun k => by rw [← map_ofNat C, coeff_C]
+  -- Both windows gain the same number of cells at each stage after the first.
+  have recA (n : ℕ) (h : 3 < n) : a n = 2 * a (n-1) - a (n-2) := by
+    simp (disch := omega) only [cz, Nat.cast_sub]
+    push_cast
+    ring
+  refine ⟨fun n h => ?_, fun n h => ?_, recA, ?_⟩
+  · exact_mod_cast cz n h
+  · rw [cz n h, aOf, K _ (by omega), K _ (by omega)]
+    push_cast
+    ring
+  rw [A, eq_mul_inv_iff_mul_eq (by simp),
+    show ((1 - X)^2 : ℚ⟦X⟧) = 1 - 2 * X^1 + X^2 by ring]
   ext k
-  rw [show ∀ g : ℚ⟦X⟧, g * (1 - X) ^ 2 = g - 2 * (g * X) + g * X ^ 2 by intro; ring]
-  rcases k with _|_|_|_|k <;> simp [e, coeff_mul_X_pow', coeff_X_pow, coeff_X, coeff_zero_mul_X, f, c0, c1, v2, v3, -coeff_zero_eq_constantCoeff] <;> norm_num
-  rw [show k + 1 + 1 + 1 + 1 = k + 2 + 2 by ring, show k + 3 = k + 1 + 2 by ring, cz, cz, cz]; push_cast; ring
+  simp only [mul_sub, mul_add, mul_one, ← map_ofNat (C (R := ℚ)), map_add, map_sub,
+    coeff_C_mul, mul_left_comm _ (C _), coeff_mul_X_pow', coeff_X, coeff_C, coeff_mk]
+  by_cases h : k < 4
+  · interval_cases k <;> simp (disch := decide) [c0, c1, cz] <;> norm_num
+  · have hr := recA k (by omega)
+    qify at hr
+    simp (disch := omega) only [if_pos, if_neg]
+    linarith only [hr]

@@ -48,24 +48,19 @@ private theorem step {r t : ℕ} (hr : r = 5 ∨ r = 7)
       not_false_eq_true] <;> decide +kernel
 
 private theorem seven (t : ℕ) (ht : 0 < t) : stateOf 7 t = profile t := by
-  induction t with
-  | zero => omega
-  | succ t ih =>
-    by_cases h : t = 0
-    · subst t
-      exact funext fun p => (initial p).1
-    · exact step (Or.inr rfl) (ih (by omega))
+  change 1 ≤ t at ht
+  induction t, ht using Nat.le_induction with
+  | base => exact funext fun p => (initial p).1
+  | succ t _ ih => exact step (Or.inr rfl) ih
 
 private theorem five (t : ℕ) (ht : 1 < t) : stateOf 5 t = profile t := by
-  induction t with
-  | zero => omega
-  | succ t ih =>
-    by_cases h : t = 1
-    · subst t
-      funext p
-      rw [stateOf, show stateOf 5 1 = _ from funext fun q => (initial q).2.1]
-      exact (initial p).2.2
-    · exact step (Or.inl rfl) (ih (by omega))
+  change 2 ≤ t at ht
+  induction t, ht using Nat.le_induction with
+  | base =>
+    funext p
+    rw [stateOf, show stateOf 5 1 = _ from funext fun q => (initial q).2.1]
+    exact (initial p).2.2
+  | succ t _ ih => exact step (Or.inl rfl) ih
 
 private def window (t : ℕ) : ℕ :=
   ∑ x ∈ Finset.range (2*t+1), ∑ y ∈ Finset.range (2*t+1),
@@ -91,25 +86,18 @@ private theorem recurrence (R : Type*) [CommRing R] (n : ℕ) (hn : 5 < n) :
 set_option maxHeartbeats 1000000 in
 private theorem generating :
     A = (8 - X + 24 * X ^ 2 + 2 * X ^ 3 - X ^ 5) * ((1 - X) ^ 2 * (1 + X) ^ 3)⁻¹ := by
-  let D : ℚ⟦X⟧ := (1 - X) ^ 2 * (1 + X) ^ 3
-  let N : ℚ⟦X⟧ := 8 - X + 24 * X ^ 2 + 2 * X ^ 3 - X ^ 5
-  change A = N * D⁻¹
-  have hD : A * D = A + A * X ^ 1 - C 2 * (A * X ^ 2) - C 2 * (A * X ^ 3) +
-      A * X ^ 4 + A * X ^ 5 := by
-    simp only [D, map_ofNat, pow_one]
-    ring
-  have hN : N = C 8 - C 1 * X ^ 1 + C 24 * X ^ 2 + C 2 * X ^ 3 - C 1 * X ^ 5 := by aesop
-  have hprod : A * D = N := by
-    apply PowerSeries.ext
-    intro n
-    rw [hD, hN]
-    simp only [map_sub, map_add, coeff_C_mul_X_pow]
-    simp only [coeff_C_mul, coeff_mul_X_pow', coeff_C, A, coeff_mk]
-    by_cases hn : n < 6
-    · interval_cases n <;> norm_num [small_zero] <;> simp (disch := decide) only [form ℚ] <;> norm_num
-    · simp (disch := omega) only [if_pos, if_neg, mul_zero, add_zero, sub_zero]
-      linarith only [recurrence ℚ n (by omega)]
-  rw [← hprod, mul_assoc, PowerSeries.mul_inv_cancel D (by simp [D]), mul_one]
+  -- Clear the denominator before taking coefficients.
+  rw [eq_mul_inv_iff_mul_eq (by simp),
+    show ((1 - X) ^ 2 * (1 + X) ^ 3 : ℚ⟦X⟧) =
+      1 + X ^ 1 - 2 * X ^ 2 - 2 * X ^ 3 + X ^ 4 + X ^ 5 by ring]
+  ext n
+  simp only [mul_sub, mul_add, mul_one, ← map_ofNat (C (R := ℚ)), map_add, map_sub,
+    coeff_C_mul, mul_left_comm _ (C _), coeff_mul_X_pow', coeff_X_pow,
+    coeff_X, coeff_C, A, coeff_mk]
+  by_cases hn : n < 6
+  · interval_cases n <;> norm_num [small_zero] <;> simp (disch := decide) only [form ℚ] <;> norm_num
+  · simp (disch := omega) only [if_pos, if_neg]
+    linarith only [recurrence ℚ n (by omega)]
 
 end OMA.S_oeis_a270013
 
